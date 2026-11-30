@@ -5,6 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { COCO_ALBUM_ITEMS } from "@/data/album-data";
 import { GalleryItem } from "@/types/gallery";
+import ColoringBook from "@/components/ColoringBook";
+import PuzzleGame from "@/components/PuzzleGame";
+import MiniGames from "@/components/MiniGames";
 
 type SubExhibitionType = "All" | "무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기";
 
@@ -15,7 +18,7 @@ const CATEGORY_TABS = [
   { key: "Architecture", label: "건축/도시" },
   { key: "Street", label: "거리" },
   { key: "Portrait", label: "인물" },
-  { key: "Playground", label: "놀이터" },
+  { key: "Playground", label: "🎪 놀이터" },
 ] as const;
 
 const CATEGORY_LABEL_MAP: Record<string, string> = {
@@ -25,7 +28,7 @@ const CATEGORY_LABEL_MAP: Record<string, string> = {
   Architecture: "건축/도시",
   Street: "거리",
   Portrait: "인물",
-  Playground: "놀이터",
+  Playground: "🎪 놀이터",
 };
 
 const STORAGE_KEY = "coco_gallery_items_album_v10";
@@ -401,82 +404,91 @@ export default function KoreanCopyPage() {
               다양한 창작 활동과 즐길 거리를 경험해보세요. 원하는 메뉴를 선택해 주세요!
             </p>
 
-            {/* 놀이터 내 메뉴 버튼 그룹 */}
-            <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
+            {/* 놀이터 내 메뉴 버튼 그룹: 특색 있는 테마 카드 버튼 */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 max-w-2xl mx-auto">
+              {/* 버튼 1: 컬러링북 */}
               <button
                 onClick={() => setSelectedPlaygroundItem("coloring")}
-                className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all shadow-sm cursor-pointer flex items-center gap-2 ${
+                className={`p-4 rounded-2xl transition-all duration-200 cursor-pointer flex items-center sm:flex-col sm:justify-center gap-3 text-left sm:text-center border-2 ${
                   selectedPlaygroundItem === "coloring"
-                    ? "bg-[#613F75] text-[#E5C3D1] scale-105 shadow-md"
-                    : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1]"
+                    ? "bg-[#613F75] text-[#E5C3D1] border-[#613F75] shadow-xl scale-102 ring-4 ring-[#E5C3D1]"
+                    : "bg-white/80 hover:bg-white text-[#3D234A] border-[#613F75]/20 shadow-sm hover:shadow-md hover:-translate-y-0.5"
                 }`}
               >
-                <span>🎨</span>
-                <span>컬러링북</span>
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform ${
+                  selectedPlaygroundItem === "coloring" ? "bg-white/20 text-white scale-110" : "bg-[#F7E7EE] text-[#613F75]"
+                }`}>
+                  🎨
+                </div>
+                <div>
+                  <div className="font-extrabold text-base">컬러링북</div>
+                  <div className={`text-[11px] mt-0.5 ${selectedPlaygroundItem === "coloring" ? "text-[#E5C3D1]/80" : "text-[#5D3A6C]"}`}>
+                    만화 라인 도안 색칠하기
+                  </div>
+                </div>
               </button>
 
+              {/* 버튼 2: 퍼즐 맞추기 */}
               <button
                 onClick={() => setSelectedPlaygroundItem("puzzle")}
-                className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all shadow-sm cursor-pointer flex items-center gap-2 ${
+                className={`p-4 rounded-2xl transition-all duration-200 cursor-pointer flex items-center sm:flex-col sm:justify-center gap-3 text-left sm:text-center border-2 ${
                   selectedPlaygroundItem === "puzzle"
-                    ? "bg-[#613F75] text-[#E5C3D1] scale-105 shadow-md"
-                    : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1]"
+                    ? "bg-[#613F75] text-[#E5C3D1] border-[#613F75] shadow-xl scale-102 ring-4 ring-[#E5C3D1]"
+                    : "bg-white/80 hover:bg-white text-[#3D234A] border-[#613F75]/20 shadow-sm hover:shadow-md hover:-translate-y-0.5"
                 }`}
               >
-                <span>🧩</span>
-                <span>퍼즐 맞추기</span>
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform ${
+                  selectedPlaygroundItem === "puzzle" ? "bg-white/20 text-white scale-110" : "bg-[#F7E7EE] text-[#613F75]"
+                }`}>
+                  🧩
+                </div>
+                <div>
+                  <div className="font-extrabold text-base">퍼즐 맞추기</div>
+                  <div className={`text-[11px] mt-0.5 ${selectedPlaygroundItem === "puzzle" ? "text-[#E5C3D1]/80" : "text-[#5D3A6C]"}`}>
+                    직소 · 12사각 · 슬라이딩
+                  </div>
+                </div>
               </button>
 
+              {/* 버튼 3: 미니 게임 */}
               <button
                 onClick={() => setSelectedPlaygroundItem("mini-game")}
-                className={`px-5 py-2.5 rounded-full text-sm font-bold transition-all shadow-sm cursor-pointer flex items-center gap-2 ${
+                className={`p-4 rounded-2xl transition-all duration-200 cursor-pointer flex items-center sm:flex-col sm:justify-center gap-3 text-left sm:text-center border-2 ${
                   selectedPlaygroundItem === "mini-game"
-                    ? "bg-[#613F75] text-[#E5C3D1] scale-105 shadow-md"
-                    : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1]"
+                    ? "bg-[#613F75] text-[#E5C3D1] border-[#613F75] shadow-xl scale-102 ring-4 ring-[#E5C3D1]"
+                    : "bg-white/80 hover:bg-white text-[#3D234A] border-[#613F75]/20 shadow-sm hover:shadow-md hover:-translate-y-0.5"
                 }`}
               >
-                <span>🕹️</span>
-                <span>미니 게임</span>
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform ${
+                  selectedPlaygroundItem === "mini-game" ? "bg-white/20 text-white scale-110" : "bg-[#F7E7EE] text-[#613F75]"
+                }`}>
+                  🕹️
+                </div>
+                <div>
+                  <div className="font-extrabold text-base">미니 게임</div>
+                  <div className={`text-[11px] mt-0.5 ${selectedPlaygroundItem === "mini-game" ? "text-[#E5C3D1]/80" : "text-[#5D3A6C]"}`}>
+                    카드짝 · 틀린그림 · 퀴즈 · 지뢰
+                  </div>
+                </div>
               </button>
             </div>
 
             {/* 선택된 놀이터 콘텐츠 영역 */}
             {selectedPlaygroundItem === "coloring" && (
-              <div className="p-8 bg-white/60 rounded-2xl border border-[#613F75]/20 animate-in fade-in duration-300">
-                <div className="text-4xl mb-3">🎨</div>
-                <h3 className="text-2xl font-bold text-[#613F75] mb-2">컬러링북</h3>
-                <p className="text-sm text-[#4E2B5C] mb-6">
-                  나만의 감성과 색채로 작품을 채색하고 완성해보는 힐링 컬러링 공간입니다.
-                </p>
-                <div className="inline-block px-5 py-2.5 rounded-full bg-[#613F75] text-[#E5C3D1] text-xs font-semibold shadow-md">
-                  ✨ 컬러링북 기능 및 도안을 준비 중입니다 ✨
-                </div>
+              <div className="p-4 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left">
+                <ColoringBook items={items} />
               </div>
             )}
 
             {selectedPlaygroundItem === "puzzle" && (
-              <div className="p-8 bg-white/60 rounded-2xl border border-[#613F75]/20 animate-in fade-in duration-300">
-                <div className="text-4xl mb-3">🧩</div>
-                <h3 className="text-2xl font-bold text-[#613F75] mb-2">퍼즐 맞추기</h3>
-                <p className="text-sm text-[#4E2B5C] mb-6">
-                  갤러리의 멋진 사진들을 직접 맞추어 완성해보는 퍼즐 게임 공간입니다.
-                </p>
-                <div className="inline-block px-5 py-2.5 rounded-full bg-[#613F75] text-[#E5C3D1] text-xs font-semibold shadow-md">
-                  ✨ 퍼즐 콘텐츠 준비 중입니다 ✨
-                </div>
+              <div className="p-4 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left">
+                <PuzzleGame items={items} />
               </div>
             )}
 
             {selectedPlaygroundItem === "mini-game" && (
-              <div className="p-8 bg-white/60 rounded-2xl border border-[#613F75]/20 animate-in fade-in duration-300">
-                <div className="text-4xl mb-3">🕹️</div>
-                <h3 className="text-2xl font-bold text-[#613F75] mb-2">미니 게임</h3>
-                <p className="text-sm text-[#4E2B5C] mb-6">
-                  다양한 인터랙티브 미니 게임을 즐길 수 있는 공간입니다.
-                </p>
-                <div className="inline-block px-5 py-2.5 rounded-full bg-[#613F75] text-[#E5C3D1] text-xs font-semibold shadow-md">
-                  ✨ 신규 미니 게임 준비 중입니다 ✨
-                </div>
+              <div className="p-4 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left">
+                <MiniGames items={items} />
               </div>
             )}
 
