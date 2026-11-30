@@ -469,7 +469,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
   const DIFFICULTY_SETTINGS: Record<MineDifficulty, { rows: number; cols: number; mines: number; label: string }> = {
     easy: { rows: 6, cols: 6, mines: 4, label: "초급 (6x6 · 4개)" },
     medium: { rows: 8, cols: 8, mines: 8, label: "중급 (8x8 · 8개)" },
-    hard: { rows: 8, cols: 8, mines: 12, label: "상급 (8x8 · 12개)" },
+    hard: { rows: 10, cols: 10, mines: 12, label: "상급 (10x10 · 12개)" },
   };
 
   const [mineDifficulty, setMineDifficulty] = useState<MineDifficulty>("medium");
@@ -696,7 +696,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
           }`}
         >
           <span>💡</span>
-          <span>스피드 퀴즈 (20선)</span>
+          <span>퀴즈 맞추기</span>
         </button>
 
         <button
@@ -952,99 +952,107 @@ export default function MiniGames({ items }: MiniGamesProps) {
       )}
 
       {/* ======================================================== */}
-      {/* 3. 갤러리 아트 스피드 퀴즈 (차분한 단계별 풀이 흐름) */}
+      {/* 3. 갤러리 아트 퀴즈 맞추기 (좌: 그림, 우: 문제 & 보기) */}
       {/* ======================================================== */}
       {activeGame === "quiz" && (
-        <div className="space-y-6 max-w-xl mx-auto">
+        <div className="space-y-6 max-w-4xl mx-auto">
           {!isQuizFinished && currentRoundQuestions.length > 0 ? (
-            <div className="bg-[#F7E7EE] p-6 rounded-3xl border border-[#613F75]/20 shadow-lg space-y-5 animate-in fade-in duration-300">
+            <div className="bg-[#F7E7EE] p-5 sm:p-7 rounded-3xl border border-[#613F75]/20 shadow-lg space-y-5 animate-in fade-in duration-300">
               {/* 진행률 및 점수 */}
               <div className="flex items-center justify-between text-xs font-bold text-[#613F75]">
                 <span>
-                  문제 {quizIndex + 1} / {currentRoundQuestions.length} (20선 로테이션)
+                  문제 {quizIndex + 1} / {currentRoundQuestions.length}
                 </span>
-                <span className="bg-[#E5C3D1] px-3 py-1 rounded-full text-[#3D234A]">
+                <span className="bg-[#E5C3D1] px-3.5 py-1 rounded-full text-[#3D234A] font-extrabold shadow-xs">
                   현재 점수: {quizScore} / {quizIndex + (isAnswerConfirmed ? 1 : 0)}
                 </span>
               </div>
 
-              {/* 문제 사진 */}
-              <div className="relative aspect-video w-full rounded-2xl overflow-hidden shadow-md border-2 border-[#613F75]/30">
-                <Image
-                  src={currentRoundQuestions[quizIndex].photoUrl}
-                  alt="Quiz Artwork"
-                  fill
-                  className="object-cover"
-                />
-              </div>
+              {/* 데스크톱/태블릿: 좌측 그림, 우측 문제 및 보기 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-7 items-stretch">
+                {/* 좌측: 문제 사진 (전체 그림이 온전히 보이도록 object-contain 적용) */}
+                <div className="relative aspect-4/3 md:aspect-auto md:h-full min-h-[260px] md:min-h-[360px] rounded-2xl overflow-hidden shadow-md border-2 border-[#613F75]/30 bg-black/5 flex items-center justify-center p-2">
+                  <Image
+                    src={currentRoundQuestions[quizIndex].photoUrl}
+                    alt="Quiz Artwork"
+                    fill
+                    className="object-contain"
+                  />
+                </div>
 
-              {/* 질문 */}
-              <div className="text-center">
-                <h3 className="text-base sm:text-lg font-extrabold text-[#613F75]">
-                  {currentRoundQuestions[quizIndex].question}
-                </h3>
-              </div>
-
-              {/* 4지선다 보기 버튼 */}
-              <div className="grid grid-cols-1 gap-2.5 pt-1">
-                {currentRoundQuestions[quizIndex].options.map((opt, idx) => {
-                  const isCurrentSelected = selectedOption === idx;
-                  const isCorrectAnswer = idx === currentRoundQuestions[quizIndex].answer;
-
-                  let btnStyle = "bg-white text-[#3D234A] hover:bg-[#613F75] hover:text-[#E5C3D1] border-[#613F75]/20";
-
-                  if (isAnswerConfirmed) {
-                    if (isCorrectAnswer) {
-                      btnStyle = "bg-emerald-500 text-white font-extrabold border-emerald-600 shadow-md";
-                    } else if (isCurrentSelected && !isCorrectAnswer) {
-                      btnStyle = "bg-rose-500 text-white font-extrabold border-rose-600";
-                    } else {
-                      btnStyle = "bg-white/60 text-gray-400 border-gray-200 opacity-60";
-                    }
-                  }
-
-                  return (
-                    <button
-                      key={idx}
-                      onClick={() => handleSelectOption(idx)}
-                      disabled={isAnswerConfirmed}
-                      className={`w-full text-left px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold transition-all shadow-sm border cursor-pointer ${btnStyle}`}
-                    >
-                      <span className="mr-2 font-black">{idx + 1}.</span>
-                      <span>{opt}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* 정답 해설 및 [다음 문제] 진행 버튼 (정신없이 넘어가지 않고 사용자가 누름) */}
-              {isAnswerConfirmed && (
-                <div className="pt-2 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <div className={`p-4 rounded-2xl text-xs sm:text-sm font-medium ${
-                    selectedOption === currentRoundQuestions[quizIndex].answer
-                      ? "bg-emerald-100 text-emerald-950 border border-emerald-300"
-                      : "bg-rose-100 text-rose-950 border border-rose-300"
-                  }`}>
-                    <p className="font-extrabold mb-1">
-                      {selectedOption === currentRoundQuestions[quizIndex].answer
-                        ? "🎉 정답입니다!"
-                        : "💡 아쉽지만 오답입니다!"}
-                    </p>
-                    <p>{currentRoundQuestions[quizIndex].explanation}</p>
+                {/* 우측: 문제 및 보기 */}
+                <div className="flex flex-col justify-between space-y-4">
+                  <div>
+                    <div className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#613F75] text-[#E5C3D1] mb-2 shadow-xs">
+                      Q{quizIndex + 1}. 관찰 문제
+                    </div>
+                    <h3 className="text-base sm:text-lg font-black text-[#613F75] leading-snug">
+                      {currentRoundQuestions[quizIndex].question}
+                    </h3>
                   </div>
 
-                  <button
-                    onClick={handleNextQuestion}
-                    className="w-full py-3 rounded-2xl text-sm font-extrabold bg-[#613F75] text-[#E5C3D1] hover:opacity-90 shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <span>{quizIndex + 1 < currentRoundQuestions.length ? "다음 문제 풀기 ➔" : "최종 결과 확인하기 🏆"}</span>
-                  </button>
+                  {/* 4지선다 보기 버튼 */}
+                  <div className="grid grid-cols-1 gap-2 pt-1">
+                    {currentRoundQuestions[quizIndex].options.map((opt, idx) => {
+                      const isCurrentSelected = selectedOption === idx;
+                      const isCorrectAnswer = idx === currentRoundQuestions[quizIndex].answer;
+
+                      let btnStyle = "bg-white text-[#3D234A] hover:bg-[#613F75] hover:text-[#E5C3D1] border-[#613F75]/20";
+
+                      if (isAnswerConfirmed) {
+                        if (isCorrectAnswer) {
+                          btnStyle = "bg-emerald-500 text-white font-extrabold border-emerald-600 shadow-md";
+                        } else if (isCurrentSelected && !isCorrectAnswer) {
+                          btnStyle = "bg-rose-500 text-white font-extrabold border-rose-600";
+                        } else {
+                          btnStyle = "bg-white/60 text-gray-400 border-gray-200 opacity-60";
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => handleSelectOption(idx)}
+                          disabled={isAnswerConfirmed}
+                          className={`w-full text-left px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm border cursor-pointer ${btnStyle}`}
+                        >
+                          <span className="mr-2 font-black">{idx + 1}.</span>
+                          <span>{opt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* 정답 해설 및 [다음 문제] 진행 버튼 */}
+                  {isAnswerConfirmed && (
+                    <div className="pt-2 space-y-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                      <div className={`p-3.5 rounded-2xl text-xs sm:text-sm font-medium ${
+                        selectedOption === currentRoundQuestions[quizIndex].answer
+                          ? "bg-emerald-100 text-emerald-950 border border-emerald-300"
+                          : "bg-rose-100 text-rose-950 border border-rose-300"
+                      }`}>
+                        <p className="font-extrabold mb-1">
+                          {selectedOption === currentRoundQuestions[quizIndex].answer
+                            ? "🎉 정답입니다!"
+                            : "💡 아쉽지만 오답입니다!"}
+                        </p>
+                        <p>{currentRoundQuestions[quizIndex].explanation}</p>
+                      </div>
+
+                      <button
+                        onClick={handleNextQuestion}
+                        className="w-full py-2.5 rounded-xl text-sm font-extrabold bg-[#613F75] text-[#E5C3D1] hover:opacity-90 shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                      >
+                        <span>{quizIndex + 1 < currentRoundQuestions.length ? "다음 문제 풀기 ➔" : "최종 결과 확인하기 🏆"}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           ) : (
             /* 4문제 모두 풀었을 때 클리어 화면 */
-            <div className="bg-[#F7E7EE] p-8 rounded-3xl border border-[#613F75]/20 text-center shadow-xl space-y-4 animate-in zoom-in-95 duration-300">
+            <div className="bg-[#F7E7EE] p-8 rounded-3xl border border-[#613F75]/20 text-center shadow-xl space-y-4 animate-in zoom-in-95 duration-300 max-w-md mx-auto">
               <div className="text-5xl">🏆</div>
               <h3 className="text-2xl font-extrabold text-[#613F75]">4문제 클리어!</h3>
               <p className="text-base text-[#4E2B5C]">
@@ -1057,7 +1065,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
                   className="px-6 py-2.5 rounded-full text-sm font-bold bg-[#613F75] text-[#E5C3D1] hover:opacity-90 shadow-md cursor-pointer flex items-center gap-2"
                 >
                   <span>🔄</span>
-                  <span>새로운 4문제 도전 (20선 로테이션)</span>
+                  <span>새로운 4문제 도전 (퀴즈 맞추기)</span>
                 </button>
               </div>
             </div>
@@ -1141,7 +1149,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
                   >
                     {level === "easy" && "🌱 초급 (6x6 · 4개)"}
                     {level === "medium" && "⚡ 중급 (8x8 · 8개)"}
-                    {level === "hard" && "🔥 상급 (8x8 · 12개)"}
+                    {level === "hard" && "🔥 상급 (10x10 · 12개)"}
                   </button>
                 );
               })}
@@ -1220,7 +1228,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
                       key={`${r}-${c}`}
                       onClick={() => handleCellClick(r, c)}
                       onContextMenu={(e) => handleCellContextMenu(e, r, c)}
-                      className={`aspect-square rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center transition-all cursor-pointer ${cellStyle}`}
+                      className={`aspect-square rounded-md sm:rounded-lg text-[11px] sm:text-sm font-black flex items-center justify-center transition-all cursor-pointer ${cellStyle}`}
                     >
                       {content}
                     </button>
