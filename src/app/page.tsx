@@ -63,7 +63,7 @@ export default function Home() {
   const handleLike = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     const updated = items.map((item) =>
-      item.id === id ? { ...item, likes: item.likes + 1 } : item
+      item.id === id ? { ...item, likes: (item.likes ?? 0) + 1 } : item
     );
     saveItems(updated);
     showToast("♥ Added to likes!");

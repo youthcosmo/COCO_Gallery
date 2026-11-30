@@ -1,8 +1,8 @@
 export interface GalleryItem {
   id: string;
   title: string;
-  category: "Exhibition" | "Nature" | "Architecture" | "Street" | "Portrait";
-  categories?: ("Exhibition" | "Nature" | "Architecture" | "Street" | "Portrait")[];
+  category: "Exhibition" | "Nature" | "Architecture" | "Street" | "Portrait" | "Playground";
+  categories?: ("Exhibition" | "Nature" | "Architecture" | "Street" | "Portrait" | "Playground")[];
   imageUrl: string;
   author: string;
   width?: number;
