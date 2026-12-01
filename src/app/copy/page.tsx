@@ -8,6 +8,7 @@ import { GalleryItem } from "@/types/gallery";
 import ColoringBook from "@/components/ColoringBook";
 import PuzzleGame from "@/components/PuzzleGame";
 import MiniGames from "@/components/MiniGames";
+import ContactSection from "@/components/ContactSection";
 
 type SubExhibitionType = "All" | "무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기";
 
@@ -861,6 +862,8 @@ export default function KoreanCopyPage() {
             {toastMessage}
           </div>
         )}
+
+        <ContactSection />
       </main>
 
       {/* Footer */}

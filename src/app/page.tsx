@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { GALLERY_ITEMS } from "@/data/gallery-data";
 import { GalleryItem } from "@/types/gallery";
+import ContactSection from "@/components/ContactSection";
 
 const CATEGORIES = ["All", "Exhibition", "Nature", "Architecture", "Street", "Portrait"] as const;
 const STORAGE_KEY = "coco_gallery_items_v2";
@@ -485,6 +486,8 @@ export default function Home() {
             {toastMessage}
           </div>
         )}
+
+        <ContactSection />
       </main>
 
       {/* Footer */}
