@@ -393,7 +393,7 @@ export default function KoreanCopyPage() {
 
         {/* 첨부 사진 참고: 한 줄에 3작품씩 보이는 핀터레스트 스타일 3열 Masonry 갤러리 */}
         {selectedCategory === "Playground" ? (
-          <section className="max-w-4xl mx-auto py-10 px-6 bg-[#F7E7EE] rounded-3xl border border-[#613F75]/20 text-center shadow-lg animate-in fade-in zoom-in-95 duration-300">
+          <section className="max-w-4xl mx-auto py-6 px-3 sm:py-10 sm:px-6 bg-[#F7E7EE] rounded-3xl border border-[#613F75]/20 text-center shadow-lg animate-in fade-in zoom-in-95 duration-300 overflow-hidden">
             {/* 놀이터 헤더 */}
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#E5C3D1] text-[#613F75] text-3xl mb-4 shadow-inner">
               🎪
@@ -476,19 +476,19 @@ export default function KoreanCopyPage() {
 
             {/* 선택된 놀이터 콘텐츠 영역 */}
             {selectedPlaygroundItem === "coloring" && (
-              <div className="p-4 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left">
+              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
                 <ColoringBook items={items} />
               </div>
             )}
 
             {selectedPlaygroundItem === "puzzle" && (
-              <div className="p-4 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left">
+              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
                 <PuzzleGame items={items} />
               </div>
             )}
 
             {selectedPlaygroundItem === "mini-game" && (
-              <div className="p-4 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left">
+              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
                 <MiniGames items={items} />
               </div>
             )}

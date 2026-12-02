@@ -179,11 +179,15 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
     }
   }, [selectedPhoto, puzzleMode, slideGridSize]);
 
+  const photoWidth = selectedPhoto.width || 4;
+  const photoHeight = selectedPhoto.height || 3;
+  const isPortraitPhoto = photoWidth / photoHeight < 0.85;
+
   return (
     <div className="space-y-6">
       {/* 갤러리 사진 선택 바 */}
       <div className="bg-[#F7E7EE] p-4 rounded-2xl border border-[#613F75]/20">
-        <div className="text-xs font-bold text-[#613F75] mb-2.5 flex items-center justify-between">
+        <div className="text-xs font-bold text-[#613F75] mb-2.5 flex flex-wrap items-center justify-between gap-1">
           <span>🧩 퍼즐로 즐길 갤러리 사진을 선택하세요</span>
           <span className="text-[11px] font-normal text-[#5D3A6C]">총 {availableItems.length}개 작품</span>
         </div>
@@ -327,11 +331,14 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
             </div>
           )}
 
-          {/* 보드 영역 */}
+          {/* 보드 영역 (작품 원본 가로·세로 비율에 맞춰 잘림 방지) */}
           <div
-            className={`relative max-w-3xl mx-auto aspect-[4/3] w-full rounded-2xl overflow-hidden shadow-2xl border-4 border-[#613F75]/40 select-none ${
+            className={`relative mx-auto w-full rounded-2xl overflow-hidden shadow-2xl border-4 border-[#613F75]/40 select-none ${
+              isPortraitPhoto ? "max-w-sm" : "max-w-3xl"
+            } ${
               puzzleMode === "interlocking" ? "bg-[#2A1B30]" : "bg-[#3D234A]/10"
             }`}
+            style={{ aspectRatio: `${photoWidth} / ${photoHeight}` }}
           >
             {hintMode && (
               <div className="absolute inset-0 opacity-20 pointer-events-none">
@@ -339,7 +346,8 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
                   src={selectedPhoto.imageUrl}
                   alt={selectedPhoto.title}
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 768px"
+                  className="object-contain"
                 />
               </div>
             )}
@@ -403,8 +411,8 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
           </div>
 
           {/* 조각 보관함 */}
-          <div className="bg-[#F7E7EE] p-5 rounded-3xl border border-[#613F75]/20">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-[#F7E7EE] p-4 sm:p-5 rounded-3xl border border-[#613F75]/20">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="text-xs font-bold text-[#613F75]">
                 {puzzleMode === "interlocking"
                   ? "🧩 직소 퍼즐 조각 보관함 (클릭하거나 드래그하여 위쪽 보드의 맞는 자리에 맞추세요)"
@@ -438,7 +446,7 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
                       draggable
                       onDragStart={(e) => handleDragStart(e, pieceId)}
                       onClick={() => handlePieceClick(pieceId)}
-                      className={`aspect-[4/3] relative cursor-grab active:cursor-grabbing transition-transform hover:scale-105 shadow-md ${
+                      className={`relative cursor-grab active:cursor-grabbing transition-transform hover:scale-105 shadow-md ${
                         puzzleMode === "interlocking"
                           ? `rounded-lg border-2 ${
                               isSelected
@@ -452,6 +460,7 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
                             }`
                       }`}
                       style={{
+                        aspectRatio: `${photoWidth / cols} / ${photoHeight / rows}`,
                         backgroundImage: `url(${selectedPhoto.imageUrl})`,
                         backgroundSize: `${cols * 100}% ${rows * 100}%`,
                         backgroundPosition: `${bgX}% ${bgY}%`,
@@ -490,14 +499,20 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
             </div>
           )}
 
-          <div className="relative max-w-md mx-auto aspect-square w-full rounded-2xl overflow-hidden shadow-2xl border-4 border-[#613F75]/30 bg-[#3D234A]/10 select-none">
+          <div
+            className={`relative mx-auto w-full rounded-2xl overflow-hidden shadow-2xl border-4 border-[#613F75]/30 bg-[#3D234A]/10 select-none ${
+              isPortraitPhoto ? "max-w-xs sm:max-w-sm" : "max-w-lg"
+            }`}
+            style={{ aspectRatio: `${photoWidth} / ${photoHeight}` }}
+          >
             {showSlideOriginal ? (
               <div className="relative w-full h-full">
                 <Image
                   src={selectedPhoto.imageUrl}
                   alt={selectedPhoto.title}
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 640px) 100vw, 512px"
+                  className="object-contain"
                 />
                 <div className="absolute top-3 left-3 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full font-medium">
                   원본 사진 미리보기

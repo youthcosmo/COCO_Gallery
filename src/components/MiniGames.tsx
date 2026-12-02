@@ -79,8 +79,8 @@ const MASTER_QUIZ_BANK: QuizQuestion[] = [
     id: 1,
     question: "강변 너머의 고층 빌딩과 다리가 아름답게 이어진 이 작품의 제목은?",
     photoUrl: "/album/photo-1-clean.jpg",
-    options: ["멀리 보이는 도시, 이어진 시간들", "눈 내리는 아침의 기억", "빛의 손끝과 파편", "봄의 순간과 기록"],
-    answer: 0,
+    options: ["눈 내리는 아침의 기억", "멀리 보이는 도시, 이어진 시간들", "빛의 손끝과 파편", "봄의 순간과 기록"],
+    answer: 1,
     explanation: "도시의 스카이라인과 시간의 연속성을 담은 '멀리 보이는 도시, 이어진 시간들'입니다.",
   },
   {
@@ -95,8 +95,8 @@ const MASTER_QUIZ_BANK: QuizQuestion[] = [
     id: 3,
     question: "이 미래 스마트시티 사진 속 거대한 돔 안에 보이는 푸른 자연 요소는?",
     photoUrl: "/album/photo-4.png",
-    options: ["싱그러운 나무와 녹지 숲", "사막의 모래 언덕", "얼어붙은 빙하", "화산 분화구"],
-    answer: 0,
+    options: ["사막의 모래 언덕", "얼어붙은 빙하", "화산 분화구", "싱그러운 나무와 녹지 숲"],
+    answer: 3,
     explanation: "미래 지오데식 돔 안쪽에는 초록빛 나무와 녹지 공원이 조성되어 있습니다.",
   },
   {
@@ -119,32 +119,32 @@ const MASTER_QUIZ_BANK: QuizQuestion[] = [
     id: 6,
     question: "빛의 손끝과 기억의 파편을 표현한 신비로운 인물 작품의 분위기는?",
     photoUrl: "/album/photo-5.png",
-    options: ["몽환적이고 감성적인 분위기", "무서운 공포 분위기", "웃음 가득한 코미디", "바쁜 산업 현장"],
-    answer: 0,
+    options: ["무서운 공포 분위기", "웃음 가득한 코미디", "몽환적이고 감성적인 분위기", "바쁜 산업 현장"],
+    answer: 2,
     explanation: "빛의 조각과 AI의 상상력이 만난 몽환적이고 감성적인 느낌입니다.",
   },
   {
     id: 7,
     question: "내일의 동네와 오늘의 상상을 담은 미래 스마트시티 작품에 나타난 건축 양식은?",
     photoUrl: "/album/photo-4.png",
-    options: ["거대 지오데식 유리 돔 구조", "전통 초가집", "통나무 산장", "붉은 벽돌 창고"],
-    answer: 0,
+    options: ["전통 초가집", "거대 지오데식 유리 돔 구조", "통나무 산장", "붉은 벽돌 창고"],
+    answer: 1,
     explanation: "유리로 둘러싸인 거대한 돔형 첨단 미래 건축물입니다.",
   },
   {
     id: 8,
     question: "이 도시 풍경 사진 속 강물 위에 비친 다리와 빌딩의 모습은 어떤가요?",
     photoUrl: "/album/photo-1-clean.jpg",
-    options: ["물결 위에 잔잔하게 반영되어 반짝인다", "완전히 말라붙어 바닥이 보인다", "기름으로 검게 물들어 있다", "얼음판으로 덮여 있다"],
-    answer: 0,
+    options: ["완전히 말라붙어 바닥이 보인다", "기름으로 검게 물들어 있다", "얼음판으로 덮여 있다", "물결 위에 잔잔하게 반영되어 반짝인다"],
+    answer: 3,
     explanation: "잔잔한 강물 표면에 고층 빌딩과 대교의 아름다운 반영(Reflection)이 비치고 있습니다.",
   },
   {
     id: 9,
     question: "봄의 순간 사진 속 호숫가 너머에 서 있는 전통 건물의 지붕 형태는?",
     photoUrl: "/album/photo-3-clean.jpg",
-    options: ["고즈넉한 기와를 얹은 팔각정 정자 지붕", "유리 피라미드", "평평한 옥상", "뾰족한 서양식 교회 종탑"],
-    answer: 0,
+    options: ["유리 피라미드", "평평한 옥상", "고즈넉한 기와를 얹은 팔각정 정자 지붕", "뾰족한 서양식 교회 종탑"],
+    answer: 2,
     explanation: "호숫가에 고즈넉한 한국 전통 기와 정자(팔각정)가 운치 있게 자리잡고 있습니다.",
   },
   {
@@ -159,24 +159,24 @@ const MASTER_QUIZ_BANK: QuizQuestion[] = [
     id: 11,
     question: "스마트시티 사진을 자세히 보면, 고층 타워 빌딩들의 외벽은 주로 무엇으로 이루어져 있나요?",
     photoUrl: "/album/photo-4.png",
-    options: ["빛을 반사하는 푸른빛 통유리(커튼월)", "낡은 통나무", "황토 흙벽", "녹슨 철판"],
-    answer: 0,
+    options: ["낡은 통나무", "황토 흙벽", "빛을 반사하는 푸른빛 통유리(커튼월)", "녹슨 철판"],
+    answer: 2,
     explanation: "미래 첨단 스마트시티 빌딩들은 반짝이는 푸른빛 유리 커튼월로 세련되게 마감되어 있습니다.",
   },
   {
     id: 12,
     question: "겨울 풍경 작품 속 눈밭에 남겨진 것은 무엇일까요?",
     photoUrl: "/album/photo-2-clean.jpg",
-    options: ["발자국과 이야기의 흔적", "자동차 바퀴 자국", "공룡 화석", "보물 지도"],
-    answer: 0,
+    options: ["자동차 바퀴 자국", "발자국과 이야기의 흔적", "공룡 화석", "보물 지도"],
+    answer: 1,
     explanation: "작품 제목 '눈 위에 남겨진 이야기'에 담긴 따스한 흔적입니다.",
   },
   {
     id: 13,
     question: "자전거 작품에서 계절의 윤회와 함께 표현된 곡선은 무엇의 곡선일까요?",
     photoUrl: "/album/photo-6.png",
-    options: ["시간의 곡선", "도로의 곡선", "강줄기의 곡선", "산맥의 곡선"],
-    answer: 0,
+    options: ["도로의 곡선", "강줄기의 곡선", "산맥의 곡선", "시간의 곡선"],
+    answer: 3,
     explanation: "자전거, 돔, 그리고 '시간의 곡선'입니다.",
   },
   {
@@ -191,24 +191,24 @@ const MASTER_QUIZ_BANK: QuizQuestion[] = [
     id: 15,
     question: "이 스마트시티 사진 속 도로 및 지표면을 채우고 있는 조경은?",
     photoUrl: "/album/photo-4.png",
-    options: ["정돈된 도심 보도블록과 가로수 정원", "진흙탕 웅덩이", "끝없는 자갈밭", "잡초만 무성한 황무지"],
-    answer: 0,
+    options: ["진흙탕 웅덩이", "끝없는 자갈밭", "정돈된 도심 보도블록과 가로수 정원", "잡초만 무성한 황무지"],
+    answer: 2,
     explanation: "보행자 도로와 함께 싱그러운 가로수 조경이 정갈하게 조성되어 있습니다.",
   },
   {
     id: 16,
     question: "이 자전거 사진에서 자전거 프레임 너머 배경에 우뚝 솟아 있는 건축물의 특징은?",
     photoUrl: "/album/photo-6.png",
-    options: ["부드러운 곡선의 둥근 돔형 지붕", "각진 네모 컨테이너", "높다란 풍차 날개", "삼각 피라미드"],
-    answer: 0,
+    options: ["각진 네모 컨테이너", "부드러운 곡선의 둥근 돔형 지붕", "높다란 풍차 날개", "삼각 피라미드"],
+    answer: 1,
     explanation: "자전거 뒤편으로 시간의 곡선을 상징하는 부드러운 돔형 현대 건축물이 자리하고 있습니다.",
   },
   {
     id: 17,
     question: "이 도시 풍경 사진 속 강변을 따라 줄지어 서 있는 고층 빌딩들의 특징은?",
     photoUrl: "/album/photo-1-clean.jpg",
-    options: ["서로 다른 높낮이로 솟아 있는 현대식 스카이라인", "모두 1층짜리 초가집들", "성벽으로 둘러싸인 중세 고성", "원형 텐트 군락지"],
-    answer: 0,
+    options: ["모두 1층짜리 초가집들", "성벽으로 둘러싸인 중세 고성", "원형 텐트 군락지", "서로 다른 높낮이로 솟아 있는 현대식 스카이라인"],
+    answer: 3,
     explanation: "강변을 따라 다양한 높이의 현대적 고층 빌딩들이 조화롭게 스카이라인을 이루고 있습니다.",
   },
   {
@@ -223,16 +223,16 @@ const MASTER_QUIZ_BANK: QuizQuestion[] = [
     id: 19,
     question: "빛의 손끝 사진 속 인물이 착용하고 있거나 머리를 장식한 색조는?",
     photoUrl: "/album/photo-5.png",
-    options: ["부드럽고 몽환적인 핑크·바이올렛 톤", "칙칙한 쥐색 모노톤", "강한 원색 형광 초록", "원색 주황색"],
-    answer: 0,
+    options: ["칙칙한 쥐색 모노톤", "부드럽고 몽환적인 핑크·바이올렛 톤", "강한 원색 형광 초록", "원색 주황색"],
+    answer: 1,
     explanation: "빛의 파편과 함께 은은한 핑크와 바이올렛빛이 신비롭게 감돌고 있습니다.",
   },
   {
     id: 20,
     question: "포근한 겨울 사진 속 설경에서 지붕과 처마 위에 소복이 쌓여 있는 것은?",
     photoUrl: "/album/photo-2-clean.jpg",
-    options: ["새하얗고 부드러운 눈더미", "가을 낙엽 더미", "모래 먼지", "붉은 꽃잎"],
-    answer: 0,
+    options: ["가을 낙엽 더미", "모래 먼지", "붉은 꽃잎", "새하얗고 부드러운 눈더미"],
+    answer: 3,
     explanation: "동화 같은 지붕 위로 부드러운 하얀 눈이 소복하게 쌓여 있습니다.",
   },
 ];
@@ -367,20 +367,31 @@ export default function MiniGames({ items }: MiniGamesProps) {
   const currentDiffList: DiffItem[] =
     GALLERY_DIFFERENCES[selectedDiffPhoto.id] || GALLERY_DIFFERENCES["album-1"];
 
-  // 작품 실제 가로/세로 비율 계산
-  const getAspectRatioClass = (item: GalleryItem) => {
+  // 작품 실제 가로/세로 비율 계산 (가로·세로·정사각형 모두 잘림 없이 온전히 표시)
+  const getDiffBoxConfig = (item: GalleryItem) => {
     const w = item.width || 1200;
     const h = item.height || 900;
     const ratio = w / h;
 
     if (Math.abs(ratio - 1) < 0.15) {
-      return "aspect-square max-w-sm"; // 정사각형 (1:1)
+      return {
+        maxWidthClass: "max-w-sm",
+        aspectStyle: { aspectRatio: `${w} / ${h}` },
+      };
     } else if (ratio < 0.85) {
-      return "aspect-[2/3] max-w-xs"; // 세로형 (포트레이트)
+      return {
+        maxWidthClass: "max-w-xs",
+        aspectStyle: { aspectRatio: `${w} / ${h}` },
+      };
     } else {
-      return "aspect-[4/3] max-w-md"; // 가로형 (랜드스케이프)
+      return {
+        maxWidthClass: "max-w-md",
+        aspectStyle: { aspectRatio: `${w} / ${h}` },
+      };
     }
   };
+
+  const diffBoxConfig = getDiffBoxConfig(selectedDiffPhoto);
 
   const handleSpotClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -398,13 +409,29 @@ export default function MiniGames({ items }: MiniGamesProps) {
   // ==========================================
   // 3. 갤러리 스피드 퀴즈 (차분한 단계별 클릭 진행)
   // ==========================================
+  const shuffleQuestionOptions = (q: QuizQuestion): QuizQuestion => {
+    const tagged = q.options.map((text, idx) => ({
+      text,
+      isCorrect: idx === q.answer,
+    }));
+    for (let i = tagged.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+    }
+    return {
+      ...q,
+      options: tagged.map((t) => t.text),
+      answer: tagged.findIndex((t) => t.isCorrect),
+    };
+  };
+
   const getRandomFourQuestions = () => {
     const shuffled = [...MASTER_QUIZ_BANK];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
-    return shuffled.slice(0, 4);
+    return shuffled.slice(0, 4).map(shuffleQuestionOptions);
   };
 
   const [currentRoundQuestions, setCurrentRoundQuestions] = useState<QuizQuestion[]>(() =>
@@ -754,7 +781,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
                   key={card.cardId}
                   onClick={() => handleCardClick(card.cardId)}
                   disabled={card.isMatched}
-                  className={`aspect-[3/4] relative rounded-2xl overflow-hidden transition-all duration-300 transform cursor-pointer shadow-md ${
+                  className={`aspect-square relative rounded-2xl overflow-hidden transition-all duration-300 transform cursor-pointer shadow-md ${
                     card.isMatched
                       ? "ring-4 ring-emerald-400 opacity-90 scale-95"
                       : isShow
@@ -763,12 +790,13 @@ export default function MiniGames({ items }: MiniGamesProps) {
                   }`}
                 >
                   {isShow ? (
-                    <div className="relative w-full h-full animate-in flip-in-y duration-300">
+                    <div className="relative w-full h-full bg-white/95 animate-in flip-in-y duration-300">
                       <Image
                         src={card.imageUrl}
                         alt={card.title}
                         fill
-                        className="object-cover"
+                        sizes="(max-width: 640px) 33vw, 200px"
+                        className="object-contain p-1 pb-5"
                       />
                       <div className="absolute inset-x-0 bottom-0 bg-[#3D234A]/80 text-[10px] text-white p-1 truncate text-center font-bold">
                         {card.title}
@@ -804,7 +832,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
         <div className="space-y-6 max-w-5xl mx-auto">
           {/* 작품 선택 캐러셀 */}
           <div className="bg-[#F7E7EE] p-4 rounded-2xl border border-[#613F75]/20">
-            <div className="text-xs font-bold text-[#613F75] mb-2.5 flex items-center justify-between">
+            <div className="text-xs font-bold text-[#613F75] mb-2.5 flex flex-wrap items-center justify-between gap-1">
               <span>🖼️ 작품을 선택하세요 (정사각형은 정사각형, 가로·세로는 원본 비율 그대로 온전히 노출됩니다)</span>
               <span className="text-[11px] font-normal text-[#5D3A6C]">선택: {selectedDiffPhoto.title}</span>
             </div>
@@ -866,34 +894,40 @@ export default function MiniGames({ items }: MiniGamesProps) {
           {/* 좌우 이미지 비교: 원본 가로/세로/정사각형 비율 그대로 100% 매핑 */}
           <div className="flex flex-col md:flex-row items-center justify-center gap-6">
             {/* 왼쪽: 원본 작품 */}
-            <div className="flex flex-col items-center w-full max-w-sm">
+            <div className={`flex flex-col items-center w-full ${diffBoxConfig.maxWidthClass}`}>
               <div className="text-xs font-bold text-[#613F75] mb-2">
                 [원본 작품]
               </div>
-              <div className={`relative w-full rounded-2xl overflow-hidden shadow-xl border-2 border-[#613F75]/30 bg-black/5 ${getAspectRatioClass(selectedDiffPhoto)}`}>
-                <Image
-                  src={selectedDiffPhoto.imageUrl}
-                  alt={selectedDiffPhoto.title}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            </div>
-
-            {/* 오른쪽: 틀린 그림 (클릭 영역) */}
-            <div className="flex flex-col items-center w-full max-w-sm">
-              <div className="text-xs font-bold text-[#613F75] mb-2">
-                [틀린 그림] ➜ 달라진 3곳을 클릭하세요!
-              </div>
               <div
-                onClick={handleSpotClick}
-                className={`relative w-full rounded-2xl overflow-hidden shadow-xl border-2 border-amber-500 cursor-crosshair select-none bg-black/5 ${getAspectRatioClass(selectedDiffPhoto)}`}
+                className="relative w-full rounded-2xl overflow-hidden shadow-xl border-2 border-[#613F75]/30 bg-black/5"
+                style={diffBoxConfig.aspectStyle}
               >
                 <Image
                   src={selectedDiffPhoto.imageUrl}
                   alt={selectedDiffPhoto.title}
                   fill
-                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, 448px"
+                  className="object-contain"
+                />
+              </div>
+            </div>
+
+            {/* 오른쪽: 틀린 그림 (클릭 영역) */}
+            <div className={`flex flex-col items-center w-full ${diffBoxConfig.maxWidthClass}`}>
+              <div className="text-xs font-bold text-[#613F75] mb-2">
+                [틀린 그림] ➜ 달라진 3곳을 클릭하세요!
+              </div>
+              <div
+                onClick={handleSpotClick}
+                className="relative w-full rounded-2xl overflow-hidden shadow-xl border-2 border-amber-500 cursor-crosshair select-none bg-black/5"
+                style={diffBoxConfig.aspectStyle}
+              >
+                <Image
+                  src={selectedDiffPhoto.imageUrl}
+                  alt={selectedDiffPhoto.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 448px"
+                  className="object-contain"
                 />
 
                 {/* 3가지 다른 지점 이모지 오버레이 */}
@@ -970,18 +1004,19 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
               {/* 데스크톱/태블릿: 좌측 그림, 우측 문제 및 보기 */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-7 items-stretch">
-                {/* 좌측: 문제 사진 (전체 그림이 온전히 보이도록 object-contain 적용) */}
-                <div className="relative aspect-4/3 md:aspect-auto md:h-full min-h-[260px] md:min-h-[360px] rounded-2xl overflow-hidden shadow-md border-2 border-[#613F75]/30 bg-black/5 flex items-center justify-center p-2">
+                {/* 좌측: 문제 사진 (모바일 가로 잘림 방지 + 전체 그림이 온전히 보이도록 object-contain 적용) */}
+                <div className="relative w-full min-w-0 aspect-4/3 md:aspect-auto md:h-full md:min-h-[360px] rounded-2xl overflow-hidden shadow-md border-2 border-[#613F75]/30 bg-black/5 flex items-center justify-center p-2">
                   <Image
                     src={currentRoundQuestions[quizIndex].photoUrl}
                     alt="Quiz Artwork"
                     fill
+                    sizes="(max-width: 768px) 100vw, 440px"
                     className="object-contain"
                   />
                 </div>
 
                 {/* 우측: 문제 및 보기 */}
-                <div className="flex flex-col justify-between space-y-4">
+                <div className="flex flex-col justify-between space-y-4 min-w-0">
                   <div>
                     <div className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#613F75] text-[#E5C3D1] mb-2 shadow-xs">
                       Q{quizIndex + 1}. 관찰 문제

@@ -616,7 +616,7 @@ export default function ColoringBook({ items }: ColoringBookProps) {
     <div className="space-y-6">
       {/* 갤러리 실제 작품 캐러셀 선택 바 */}
       <div className="bg-[#F7E7EE] p-4 rounded-2xl border border-[#613F75]/20">
-        <div className="text-xs font-bold text-[#613F75] mb-2.5 flex items-center justify-between">
+        <div className="text-xs font-bold text-[#613F75] mb-2.5 flex flex-wrap items-center justify-between gap-1">
           <span>🎨 갤러리 작품을 선택하세요 (각 작품의 장면이 예쁜 일러스트 도안으로 제공됩니다)</span>
           <span className="text-[11px] font-normal text-[#5D3A6C]">총 {availableItems.length}개 작품</span>
         </div>
@@ -712,7 +712,7 @@ export default function ColoringBook({ items }: ColoringBookProps) {
       </div>
 
       {/* 상태 안내 */}
-      <div className="flex items-center justify-between text-xs text-[#613F75] bg-[#F7E7EE]/60 px-4 py-2.5 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#613F75] bg-[#F7E7EE]/60 px-4 py-2.5 rounded-xl">
         <span className="font-bold">
           ✨ 선택 작품: [{selectedPhoto.title}]을 첨부 사진 스타일의 예쁜 만화 일러스트 라인아트로 제작했습니다.
         </span>
@@ -723,12 +723,16 @@ export default function ColoringBook({ items }: ColoringBookProps) {
       {showPhotoGuide && (
         <div className="max-w-md mx-auto p-3 bg-white rounded-2xl shadow-lg border border-[#613F75]/20 animate-in fade-in duration-200 text-center">
           <p className="text-xs font-bold text-[#613F75] mb-2">📷 원본 갤러리 작품: {selectedPhoto.title}</p>
-          <div className="relative aspect-video w-full rounded-xl overflow-hidden">
+          <div
+            className="relative w-full rounded-xl overflow-hidden bg-black/5"
+            style={{ aspectRatio: `${selectedPhoto.width || 4} / ${selectedPhoto.height || 3}` }}
+          >
             <Image
               src={selectedPhoto.imageUrl}
               alt={selectedPhoto.title}
               fill
-              className="object-cover"
+              sizes="(max-width: 640px) 100vw, 448px"
+              className="object-contain"
             />
           </div>
         </div>
