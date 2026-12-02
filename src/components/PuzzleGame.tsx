@@ -14,18 +14,22 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
   const availableItems = items.filter((item) => item.imageUrl);
   const [selectedPhoto, setSelectedPhoto] = useState<GalleryItem>(availableItems[0] || items[0]);
 
+  const photoWidth = selectedPhoto.width || 4;
+  const photoHeight = selectedPhoto.height || 3;
+  const isPortraitPhoto = photoWidth / photoHeight < 0.85;
+
   // 3가지 퍼즐 모드:
   // 1. interlocking: 직소 퍼즐 (24조각)
   // 2. slot: 사각 조각 맞추기 (12조각)
   // 3. sliding: 슬라이딩 밀기 퍼즐
   const [puzzleMode, setPuzzleMode] = useState<PuzzleMode>("interlocking");
 
-  // 모드별 가로/세로 그리드 정의:
-  // - 직소 퍼즐: 24조각 (가로 6 x 세로 4)
-  // - 사각 조각 맞추기: 12조각 (가로 4 x 세로 3)
+  // 사진 비율(세로형 vs 가로·정사각형)에 맞춰 조각이 정사각형에 가깝도록 가로/세로 그리드 정의:
+  // - 직소 퍼즐 (24조각): 세로형 4x6, 가로형·정사각형 6x4
+  // - 사각 조각 맞추기 (12조각): 세로형 3x4, 가로형·정사각형 4x3
   const isSlot12 = puzzleMode === "slot";
-  const cols = isSlot12 ? 4 : 6;
-  const rows = isSlot12 ? 3 : 4;
+  const cols = isSlot12 ? (isPortraitPhoto ? 3 : 4) : (isPortraitPhoto ? 4 : 6);
+  const rows = isSlot12 ? (isPortraitPhoto ? 4 : 3) : (isPortraitPhoto ? 6 : 4);
   const totalPieces = cols * rows; // 12 또는 24
 
   const [boardSlots, setBoardSlots] = useState<(number | null)[]>([]);
@@ -178,10 +182,6 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
       initJigsaw();
     }
   }, [selectedPhoto, puzzleMode, slideGridSize]);
-
-  const photoWidth = selectedPhoto.width || 4;
-  const photoHeight = selectedPhoto.height || 3;
-  const isPortraitPhoto = photoWidth / photoHeight < 0.85;
 
   return (
     <div className="space-y-6">
@@ -410,13 +410,13 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
             </div>
           </div>
 
-          {/* 조각 보관함 */}
+          {/* 조각 보관함 (스크롤 없이 모든 조각 한눈에 표시, 클릭으로 바로 선택) */}
           <div className="bg-[#F7E7EE] p-4 sm:p-5 rounded-3xl border border-[#613F75]/20">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span className="text-xs font-bold text-[#613F75]">
                 {puzzleMode === "interlocking"
-                  ? "🧩 직소 퍼즐 조각 보관함 (클릭하거나 드래그하여 위쪽 보드의 맞는 자리에 맞추세요)"
-                  : "🔲 사각 퍼즐 조각 보관함 (12조각으로 쉽고 재미있게 맞출 수 있습니다)"}
+                  ? "🧩 직소 퍼즐 조각 보관함 (조각을 클릭해 선택한 뒤 위쪽 보드 칸을 누르세요)"
+                  : "🔲 사각 퍼즐 조각 보관함 (조각을 클릭해 선택한 뒤 위쪽 보드 칸을 누르세요)"}
               </span>
               {selectedPiece !== null && (
                 <span className="text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full animate-bounce">
@@ -427,9 +427,9 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
 
             {pieceTray.length > 0 ? (
               <div
-                className={`grid gap-3 max-h-60 overflow-y-auto p-2 scrollbar-thin ${
+                className={`grid gap-2.5 sm:gap-3 p-1 sm:p-2 ${
                   isSlot12
-                    ? "grid-cols-3 sm:grid-cols-4 md:grid-cols-6"
+                    ? "grid-cols-4 sm:grid-cols-6"
                     : "grid-cols-4 sm:grid-cols-6 md:grid-cols-8"
                 }`}
               >
@@ -446,7 +446,7 @@ export default function PuzzleGame({ items }: PuzzleGameProps) {
                       draggable
                       onDragStart={(e) => handleDragStart(e, pieceId)}
                       onClick={() => handlePieceClick(pieceId)}
-                      className={`relative cursor-grab active:cursor-grabbing transition-transform hover:scale-105 shadow-md ${
+                      className={`relative cursor-pointer transition-transform hover:scale-105 shadow-md ${
                         puzzleMode === "interlocking"
                           ? `rounded-lg border-2 ${
                               isSelected
