@@ -1,39 +1,85 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { GALLERY_ITEMS } from "@/data/gallery-data";
+import { COCO_ALBUM_ITEMS } from "@/data/album-data";
 import { GalleryItem } from "@/types/gallery";
+import ColoringBook from "@/components/ColoringBook";
+import PuzzleGame from "@/components/PuzzleGame";
+import MiniGames from "@/components/MiniGames";
 import ContactSection from "@/components/ContactSection";
 
-const CATEGORIES = ["All", "Exhibition", "Nature", "Architecture", "Street", "Portrait"] as const;
-const STORAGE_KEY = "coco_gallery_items_v2";
+type SubExhibitionType = "All" | "무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기";
+
+const CATEGORY_TABS = [
+  { key: "All", label: "전체" },
+  { key: "Exhibition", label: "🏛️ 전시회" },
+  { key: "Nature", label: "자연" },
+  { key: "Architecture", label: "건축/도시" },
+  { key: "Street", label: "거리" },
+  { key: "Portrait", label: "인물" },
+  { key: "Playground", label: "🎪 놀이터" },
+] as const;
+
+const CATEGORY_LABEL_MAP: Record<string, string> = {
+  All: "전체",
+  Exhibition: "전시회",
+  Nature: "자연",
+  Architecture: "건축/도시",
+  Street: "거리",
+  Portrait: "인물",
+  Playground: "🎪 놀이터",
+};
+
+const STORAGE_KEY = "coco_gallery_items_album_v10";
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedSubExhibition, setSelectedSubExhibition] = useState<SubExhibitionType>("All");
+  const [selectedPlaygroundItem, setSelectedPlaygroundItem] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [items, setItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
+  const [items, setItems] = useState<GalleryItem[]>(COCO_ALBUM_ITEMS);
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
+
+  // Modals & Popovers
   const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [isExhibitionModalOpen, setIsExhibitionModalOpen] = useState<boolean>(false);
+  const [modalExhibitionTab, setModalExhibitionTab] = useState<"무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기">("무한상상 AI아트전");
+  const [isExhibitionDropdownOpen, setIsExhibitionDropdownOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   // New photo form state
   const [newTitle, setNewTitle] = useState("");
-  const [newAuthor, setNewAuthor] = useState("");
+  const [newAuthor, setNewAuthor] = useState("COCO");
   const [newCategory, setNewCategory] = useState<GalleryItem["category"]>("Exhibition");
+  const [newExhibitionChoice, setNewExhibitionChoice] = useState<"both" | "art" | "town">("both");
   const [newImageUrl, setNewImageUrl] = useState("");
 
-  // Load from localStorage on mount
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsExhibitionDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Load from localStorage or initial
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         setItems(JSON.parse(saved));
+      } else {
+        setItems(COCO_ALBUM_ITEMS);
       }
     } catch {
-      // Fallback
+      setItems(COCO_ALBUM_ITEMS);
     }
   }, []);
 
@@ -53,85 +99,114 @@ export default function Home() {
     }, 2500);
   };
 
+  // Filter items
   const filteredItems = items.filter((item) => {
-    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
+    let matchesCategory = true;
+    if (selectedCategory === "Exhibition") {
+      if (selectedSubExhibition === "All") {
+        matchesCategory = !!(item.exhibitions && item.exhibitions.length > 0) || item.category === "Exhibition";
+      } else if (selectedSubExhibition === "무한상상 AI아트전") {
+        matchesCategory = !!item.exhibitions?.includes("무한상상 AI아트전");
+      } else if (selectedSubExhibition === "AI로 그리는 우리 동네 이야기") {
+        matchesCategory = !!item.exhibitions?.includes("AI로 그리는 우리 동네 이야기");
+      }
+    } else if (selectedCategory !== "All") {
+      matchesCategory =
+        item.category === selectedCategory ||
+        !!item.categories?.includes(selectedCategory as any);
+    }
+
     const matchesSearch =
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.author.toLowerCase().includes(searchQuery.toLowerCase());
+      item.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.exhibitions && item.exhibitions.some((ex) => ex.toLowerCase().includes(searchQuery.toLowerCase())));
+
     return matchesCategory && matchesSearch;
   });
-
-  const handleLike = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const updated = items.map((item) =>
-      item.id === id ? { ...item, likes: (item.likes ?? 0) + 1 } : item
-    );
-    saveItems(updated);
-    showToast("♥ Added to likes!");
-  };
 
   const handleAddPhoto = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim() || !newAuthor.trim()) return;
 
-    const fallbackUrl = "https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1200&q=80";
+    const fallbackUrl = "/album/photo-1.jpg";
+
+    let assignedExhibitions: ("무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기")[] = [];
+    if (newCategory === "Exhibition") {
+      if (newExhibitionChoice === "both") {
+        assignedExhibitions = ["무한상상 AI아트전", "AI로 그리는 우리 동네 이야기"];
+      } else if (newExhibitionChoice === "art") {
+        assignedExhibitions = ["무한상상 AI아트전"];
+      } else {
+        assignedExhibitions = ["AI로 그리는 우리 동네 이야기"];
+      }
+    }
 
     const newItem: GalleryItem = {
       id: Date.now().toString(),
       title: newTitle.trim(),
       author: newAuthor.trim(),
       category: newCategory,
+      exhibitions: assignedExhibitions,
       imageUrl: newImageUrl.trim() || fallbackUrl,
-      likes: 0,
+      width: 1200,
+      height: 900,
     };
 
     saveItems([newItem, ...items]);
     setNewTitle("");
-    setNewAuthor("");
+    setNewAuthor("COCO");
     setNewImageUrl("");
     setIsAddModalOpen(false);
-    showToast("New photo added to COCO Gallery!");
+    showToast("새 사진이 갤러리에 성공적으로 등록되었습니다!");
   };
 
-  const handleOpenExhibition = () => {
-    setIsExhibitionModalOpen(true);
-  };
-
-  const handleViewExhibitionCategory = () => {
+  const selectExhibition = (exhibition: SubExhibitionType) => {
     setSelectedCategory("Exhibition");
+    setSelectedSubExhibition(exhibition);
     setSearchQuery("");
-    setIsExhibitionModalOpen(false);
+    setIsExhibitionDropdownOpen(false);
+    if (exhibition === "All") {
+      showToast("전시회 전체 작품을 불러왔습니다.");
+    } else {
+      showToast(`'${exhibition}' 전시관으로 이동했습니다.`);
+    }
+  };
+
+  const openExhibitionModalWithTab = (tab: "무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기") => {
+    setModalExhibitionTab(tab);
+    setIsExhibitionModalOpen(true);
+    setIsExhibitionDropdownOpen(false);
   };
 
   return (
     <div className="min-h-screen flex flex-col justify-between">
-      {/* Top Banner: Switch to Korean Copy */}
-      <div className="bg-[#613F75]/10 border-b border-[#613F75]/20 text-[#613F75] px-4 py-2 text-xs sm:text-sm font-medium flex items-center justify-between">
+      {/* Top Banner: 영문 원문 이동 링크 */}
+      <div className="bg-[#613F75] text-[#E5C3D1] px-4 py-2 text-xs sm:text-sm font-medium flex flex-wrap items-center justify-between gap-2 shadow-md">
         <div className="flex items-center gap-2">
-          <span className="bg-[#613F75] text-[#E5C3D1] font-bold px-2 py-0.5 rounded-full text-xs">
-            Original (EN)
+          <span className="bg-[#E5C3D1] text-[#613F75] font-bold px-2 py-0.5 rounded-full text-xs">
+            COCO 앨범 적용됨
           </span>
-          <span>Viewing the original English edition.</span>
+          <span>자유로운 사이즈의 테두리 없는 갤러리 뷰입니다.</span>
         </div>
         <Link
           href="/copy"
-          className="font-bold underline hover:text-[#3D234A] transition-colors flex items-center gap-1"
+          className="underline hover:text-white font-semibold transition-colors flex items-center gap-1"
         >
-          <span>👉 한글 복사본 페이지로 이동 (/copy)</span>
+          <span>👉 영문 원문 페이지로 이동 (/copy)</span>
         </Link>
       </div>
 
       <main className="px-4 py-12 sm:px-8 max-w-7xl mx-auto w-full">
         {/* Header Section */}
-        <header className="text-center mb-10 space-y-4">
+        <header className="text-center mb-12 space-y-4">
           <span className="inline-block px-3 py-1 text-xs font-semibold tracking-wider uppercase rounded-full bg-[#613F75] text-[#E5C3D1] shadow-sm">
-            Curated Photography
+            COCO 앨범 컬렉션
           </span>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#613F75]">
             COCO Gallery
           </h1>
           <p className="text-base sm:text-lg text-[#4E2B5C] max-w-2xl mx-auto leading-relaxed">
-            A minimal gallery capturing light, silence, and fleeting moments.
+            빛과 고요함, 그리고 찰나의 순간들을 포착하는 미니멀한 갤러리
           </p>
 
           {/* Search Bar & Action Buttons */}
@@ -141,28 +216,99 @@ export default function Home() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by title or artist..."
-                className="w-full px-4 py-2.5 rounded-full bg-[#F7E7EE] border border-[#613F75]/30 text-[#3D234A] placeholder-[#8C6B9F] text-sm focus:outline-none focus:ring-2 focus:ring-[#613F75] shadow-inner"
+                placeholder="작품명, 작가명 또는 전시회 이름 검색..."
+                className="w-full px-4 py-2.5 rounded-full bg-[#F7E7EE] text-[#3D234A] placeholder-[#8C6B9F] text-sm focus:outline-none focus:ring-2 focus:ring-[#613F75] shadow-sm"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#613F75] hover:text-[#3D234A] px-1.5 py-0.5 rounded-full bg-[#E5C3D1] cursor-pointer"
-                  aria-label="Clear search"
+                  aria-label="검색어 지우기"
                 >
                   ✕
                 </button>
               )}
             </div>
 
-            {/* Exhibition Button */}
-            <button
-              onClick={handleOpenExhibition}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#F7E7EE] border-2 border-[#613F75] text-[#613F75] text-sm font-bold hover:bg-[#613F75] hover:text-[#E5C3D1] shadow-sm transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <span>🏛️</span>
-              <span>Exhibition</span>
-            </button>
+            {/* 전시회 버튼 (드롭다운 포함) */}
+            <div className="relative w-full sm:w-auto" ref={dropdownRef}>
+              <button
+                onClick={() => setIsExhibitionDropdownOpen((prev) => !prev)}
+                className={`w-full sm:w-auto px-5 py-2.5 rounded-full text-sm font-bold shadow-sm transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 ${
+                  isExhibitionDropdownOpen || selectedCategory === "Exhibition"
+                    ? "bg-[#613F75] text-[#E5C3D1]"
+                    : "bg-[#F7E7EE] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1]"
+                }`}
+              >
+                <span>🏛️</span>
+                <span>전시회</span>
+                <span className="text-xs ml-0.5">{isExhibitionDropdownOpen ? "▲" : "▼"}</span>
+              </button>
+
+              {/* '전시회' 안에 열리는 하위 메뉴 버튼들 */}
+              {isExhibitionDropdownOpen && (
+                <div className="absolute right-0 sm:left-0 sm:right-auto mt-2 w-72 bg-[#F7E7EE] rounded-2xl shadow-2xl p-2 z-40 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="px-3 py-1.5 text-[11px] font-bold text-[#613F75] uppercase tracking-wider">
+                    전시회 목록 바로가기
+                  </div>
+
+                  <div className="py-1 space-y-1">
+                    {/* 버튼 1: 무한상상 AI아트전 (6개 전체) */}
+                    <button
+                      onClick={() => selectExhibition("무한상상 AI아트전")}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                        selectedCategory === "Exhibition" && selectedSubExhibition === "무한상상 AI아트전"
+                          ? "bg-[#613F75] text-[#E5C3D1]"
+                          : "text-[#3D234A] hover:bg-[#E5C3D1] hover:text-[#613F75]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-base">🎨</span>
+                        <div>
+                          <p className="font-bold">무한상상 AI아트전</p>
+                          <p className="text-[10px] opacity-80">전체 6개 작품 특별 전시</p>
+                        </div>
+                      </div>
+                      <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">6</span>
+                    </button>
+
+                    {/* 버튼 2: AI로 그리는 우리 동네 이야기 (3개 작품) */}
+                    <button
+                      onClick={() => selectExhibition("AI로 그리는 우리 동네 이야기")}
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                        selectedCategory === "Exhibition" && selectedSubExhibition === "AI로 그리는 우리 동네 이야기"
+                          ? "bg-[#613F75] text-[#E5C3D1]"
+                          : "text-[#3D234A] hover:bg-[#E5C3D1] hover:text-[#613F75]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-base">🏘️</span>
+                        <div>
+                          <p className="font-bold">AI로 그리는 우리 동네 이야기</p>
+                          <p className="text-[10px] opacity-80">우리 곁의 따뜻한 일상과 마을</p>
+                        </div>
+                      </div>
+                      <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">3</span>
+                    </button>
+                  </div>
+
+                  <div className="pt-2 mt-1 border-t border-[#613F75]/10 flex items-center justify-between px-2">
+                    <button
+                      onClick={() => selectExhibition("All")}
+                      className="text-[11px] font-semibold text-[#613F75] hover:underline py-1 px-1 cursor-pointer"
+                    >
+                      전시회 전체 보기
+                    </button>
+                    <button
+                      onClick={() => openExhibitionModalWithTab("무한상상 AI아트전")}
+                      className="text-[11px] font-semibold text-[#613F75] bg-[#E5C3D1] px-2.5 py-1 rounded-full hover:bg-[#613F75] hover:text-[#E5C3D1] transition-colors cursor-pointer"
+                    >
+                      전시 안내 ⓘ
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Add Photo Button */}
             <button
@@ -170,143 +316,303 @@ export default function Home() {
               className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#613F75] text-[#E5C3D1] text-sm font-semibold hover:opacity-90 shadow-md transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5"
             >
               <span>+</span>
-              <span>Add Photo</span>
+              <span>사진 등록</span>
             </button>
           </div>
 
           {/* Category Filter Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
-            {CATEGORIES.map((category) => {
-              const isActive = selectedCategory === category;
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = selectedCategory === tab.key;
               return (
                 <button
-                  key={category}
-                  onClick={() => setSelectedCategory(category)}
+                  key={tab.key}
+                  onClick={() => {
+                    setSelectedCategory(tab.key);
+                    if (tab.key !== "Exhibition") {
+                      setSelectedSubExhibition("All");
+                    }
+                    if (tab.key !== "Playground") {
+                      setSelectedPlaygroundItem(null);
+                    }
+                  }}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer ${
                     isActive
                       ? "bg-[#613F75] text-[#E5C3D1] shadow-md scale-105 font-bold"
                       : "bg-[#F3DEE7] text-[#613F75] hover:bg-[#ebd0dc]"
                   }`}
                 >
-                  {category === "Exhibition" ? "🏛️ Exhibition" : category}
+                  {tab.label}
                 </button>
               );
             })}
           </div>
+
+          {/* 전시회 카테고리가 선택되었을 때 상단에 표시되는 전용 서브 버튼들 */}
+          {selectedCategory === "Exhibition" && (
+            <div className="pt-2 animate-in fade-in duration-200">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-full bg-[#F3DEE7] shadow-inner">
+                <button
+                  onClick={() => setSelectedSubExhibition("All")}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    selectedSubExhibition === "All"
+                      ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+                      : "text-[#613F75] hover:bg-[#E5C3D1]"
+                  }`}
+                >
+                  전체 전시 (6)
+                </button>
+
+                <button
+                  onClick={() => setSelectedSubExhibition("무한상상 AI아트전")}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                    selectedSubExhibition === "무한상상 AI아트전"
+                      ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+                      : "text-[#613F75] hover:bg-[#E5C3D1]"
+                  }`}
+                >
+                  <span>🎨</span>
+                  <span>무한상상 AI아트전 (3)</span>
+                </button>
+
+                <button
+                  onClick={() => setSelectedSubExhibition("AI로 그리는 우리 동네 이야기")}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                    selectedSubExhibition === "AI로 그리는 우리 동네 이야기"
+                      ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+                      : "text-[#613F75] hover:bg-[#E5C3D1]"
+                  }`}
+                >
+                  <span>🏘️</span>
+                  <span>AI로 그리는 우리 동네 이야기 (6)</span>
+                </button>
+              </div>
+            </div>
+          )}
         </header>
 
-        {/* Gallery Grid */}
-        {filteredItems.length > 0 ? (
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* 첨부 사진 참고: 한 줄에 3작품씩 보이는 핀터레스트 스타일 3열 Masonry 갤러리 */}
+        {selectedCategory === "Playground" ? (
+          <section className="max-w-4xl mx-auto py-6 px-3 sm:py-10 sm:px-6 bg-[#F7E7EE] rounded-3xl border border-[#613F75]/20 text-center shadow-lg animate-in fade-in zoom-in-95 duration-300 overflow-hidden">
+            {/* 놀이터 헤더 */}
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#E5C3D1] text-[#613F75] text-3xl mb-4 shadow-inner">
+              🎪
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#613F75] mb-2 tracking-tight">
+              COCO 놀이터
+            </h2>
+            <p className="text-sm sm:text-base text-[#4E2B5C] max-w-lg mx-auto leading-relaxed mb-8">
+              다양한 창작 활동과 즐길 거리를 경험해보세요. 원하는 메뉴를 선택해 주세요!
+            </p>
+
+            {/* 놀이터 내 메뉴 버튼 그룹: 특색 있는 테마 카드 버튼 */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 max-w-2xl mx-auto">
+              {/* 버튼 1: 컬러링북 */}
+              <button
+                onClick={() => setSelectedPlaygroundItem("coloring")}
+                className={`p-4 rounded-2xl transition-all duration-200 cursor-pointer flex items-center sm:flex-col sm:justify-center gap-3 text-left sm:text-center border-2 ${
+                  selectedPlaygroundItem === "coloring"
+                    ? "bg-[#613F75] text-[#E5C3D1] border-[#613F75] shadow-xl scale-102 ring-4 ring-[#E5C3D1]"
+                    : "bg-white/80 hover:bg-white text-[#3D234A] border-[#613F75]/20 shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform ${
+                  selectedPlaygroundItem === "coloring" ? "bg-white/20 text-white scale-110" : "bg-[#F7E7EE] text-[#613F75]"
+                }`}>
+                  🎨
+                </div>
+                <div>
+                  <div className="font-extrabold text-base">컬러링북</div>
+                  <div className={`text-[11px] mt-0.5 ${selectedPlaygroundItem === "coloring" ? "text-[#E5C3D1]/80" : "text-[#5D3A6C]"}`}>
+                    만화 라인 도안 색칠하기
+                  </div>
+                </div>
+              </button>
+
+              {/* 버튼 2: 퍼즐 맞추기 */}
+              <button
+                onClick={() => setSelectedPlaygroundItem("puzzle")}
+                className={`p-4 rounded-2xl transition-all duration-200 cursor-pointer flex items-center sm:flex-col sm:justify-center gap-3 text-left sm:text-center border-2 ${
+                  selectedPlaygroundItem === "puzzle"
+                    ? "bg-[#613F75] text-[#E5C3D1] border-[#613F75] shadow-xl scale-102 ring-4 ring-[#E5C3D1]"
+                    : "bg-white/80 hover:bg-white text-[#3D234A] border-[#613F75]/20 shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform ${
+                  selectedPlaygroundItem === "puzzle" ? "bg-white/20 text-white scale-110" : "bg-[#F7E7EE] text-[#613F75]"
+                }`}>
+                  🧩
+                </div>
+                <div>
+                  <div className="font-extrabold text-base">퍼즐 맞추기</div>
+                  <div className={`text-[11px] mt-0.5 ${selectedPlaygroundItem === "puzzle" ? "text-[#E5C3D1]/80" : "text-[#5D3A6C]"}`}>
+                    직소 · 12사각 · 슬라이딩
+                  </div>
+                </div>
+              </button>
+
+              {/* 버튼 3: 미니 게임 */}
+              <button
+                onClick={() => setSelectedPlaygroundItem("mini-game")}
+                className={`p-4 rounded-2xl transition-all duration-200 cursor-pointer flex items-center sm:flex-col sm:justify-center gap-3 text-left sm:text-center border-2 ${
+                  selectedPlaygroundItem === "mini-game"
+                    ? "bg-[#613F75] text-[#E5C3D1] border-[#613F75] shadow-xl scale-102 ring-4 ring-[#E5C3D1]"
+                    : "bg-white/80 hover:bg-white text-[#3D234A] border-[#613F75]/20 shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                }`}
+              >
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform ${
+                  selectedPlaygroundItem === "mini-game" ? "bg-white/20 text-white scale-110" : "bg-[#F7E7EE] text-[#613F75]"
+                }`}>
+                  🕹️
+                </div>
+                <div>
+                  <div className="font-extrabold text-base">미니 게임</div>
+                  <div className={`text-[11px] mt-0.5 ${selectedPlaygroundItem === "mini-game" ? "text-[#E5C3D1]/80" : "text-[#5D3A6C]"}`}>
+                    카드짝 · 틀린그림 · 퀴즈 · 지뢰
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            {/* 선택된 놀이터 콘텐츠 영역 */}
+            {selectedPlaygroundItem === "coloring" && (
+              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
+                <ColoringBook items={items} />
+              </div>
+            )}
+
+            {selectedPlaygroundItem === "puzzle" && (
+              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
+                <PuzzleGame items={items} />
+              </div>
+            )}
+
+            {selectedPlaygroundItem === "mini-game" && (
+              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
+                <MiniGames items={items} />
+              </div>
+            )}
+
+            {!selectedPlaygroundItem && (
+              <div className="p-8 border-2 border-dashed border-[#613F75]/30 rounded-2xl text-sm text-[#613F75]/80 font-medium">
+                위의 메뉴 버튼(🎨 컬러링북 등)을 눌러 원하는 놀이터 콘텐츠를 열어보세요.
+              </div>
+            )}
+          </section>
+        ) : filteredItems.length > 0 ? (
+          <section className="max-w-6xl mx-auto columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
             {filteredItems.map((item) => (
               <article
                 key={item.id}
                 onClick={() => setSelectedItem(item)}
-                className="group relative overflow-hidden rounded-2xl bg-[#F7E7EE] border border-[#613F75]/20 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col"
+                className="break-inside-avoid group cursor-pointer flex flex-col mb-6 transition-all duration-300"
               >
-                {/* Image Container */}
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-black/5">
+                {/* Image: 첨부 사진처럼 부드러운 라운드 & 그림자 & 원본 비율 노출 */}
+                <div className="overflow-hidden rounded-2xl shadow-sm group-hover:shadow-xl transition-all duration-500 bg-black/5">
                   <Image
                     src={item.imageUrl}
                     alt={item.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    width={item.width || 1200}
+                    height={item.height || 900}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="w-full h-auto block object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#3D234A]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 </div>
 
-                {/* Info Section */}
-                <div className="p-4 flex items-center justify-between">
-                  <div className="min-w-0 pr-2">
-                    <span className="text-[11px] font-semibold text-[#613F75] uppercase tracking-wider block">
-                      {item.category}
-                    </span>
-                    <h3 className="text-base font-bold text-[#3D234A] group-hover:text-[#613F75] transition-colors truncate">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs text-[#5D3A6C] truncate">{item.author}</p>
-                  </div>
+                {/* Info: 첨부 사진 스타일의 깔끔한 캡션 */}
+                <div className="pt-2.5 pb-1 px-1 flex flex-col gap-1">
+                  {/* 제목 */}
+                  <h3 className="text-sm sm:text-base font-bold text-[#3D234A] group-hover:text-[#613F75] transition-colors leading-snug">
+                    {item.title}
+                  </h3>
 
-                  {/* Like Button */}
-                  <button
-                    type="button"
-                    onClick={(e) => handleLike(item.id, e)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium bg-[#E5C3D1] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1] transition-colors shrink-0 cursor-pointer"
-                    aria-label={`Like ${item.title}`}
-                  >
-                    <span>♥</span>
-                    <span>{item.likes}</span>
-                  </button>
+                  {/* 작가 정보 & 전시회 태그 */}
+                  <div className="flex items-center justify-between text-xs text-[#5D3A6C] pt-0.5 gap-2">
+                    <span className="font-medium text-[#4E2B5C] shrink-0">작가 {item.author}</span>
+
+                    {item.exhibitions && item.exhibitions.length > 0 && (
+                      <div className="flex gap-1 flex-wrap justify-end">
+                        {item.exhibitions.map((ex) => (
+                          <span key={ex} className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F3DEE7] text-[#613F75] whitespace-nowrap">
+                            {ex === "AI로 그리는 우리 동네 이야기" ? "🏘️ 우리 동네" : "🎨 무한상상"}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </article>
             ))}
           </section>
         ) : (
-          <div className="text-center py-20 bg-[#F7E7EE]/50 rounded-3xl border border-[#613F75]/20 max-w-lg mx-auto">
-            <p className="text-lg font-semibold text-[#613F75] mb-2">No results found</p>
-            <p className="text-sm text-[#4E2B5C] mb-4">Try searching with different keywords or clear your filter.</p>
+          <div className="text-center py-20 bg-[#F7E7EE]/50 rounded-3xl max-w-lg mx-auto">
+            <p className="text-lg font-semibold text-[#613F75] mb-2">선택한 전시의 작품이 없습니다</p>
+            <p className="text-sm text-[#4E2B5C] mb-4">다른 전시회나 필터를 선택해 보세요.</p>
             <button
               onClick={() => {
                 setSearchQuery("");
                 setSelectedCategory("All");
+                setSelectedSubExhibition("All");
               }}
               className="px-4 py-2 text-xs font-semibold rounded-full bg-[#613F75] text-[#E5C3D1] hover:opacity-90 cursor-pointer"
             >
-              View All Photos
+              전체 작품 보기
             </button>
           </div>
         )}
 
-        {/* Modal: View Full Image */}
+        {/* Modal: View Full Image (테두리 없는 프리미엄 뷰어) */}
         {selectedItem && (
           <div
             role="dialog"
             aria-modal="true"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
             onClick={() => setSelectedItem(null)}
           >
             <div
-              className="relative max-w-3xl w-full bg-[#F7E7EE] rounded-3xl overflow-hidden shadow-2xl border border-[#613F75]/30"
+              className="relative max-w-5xl w-full bg-[#F7E7EE] rounded-3xl overflow-hidden shadow-2xl max-h-[94vh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="relative aspect-[16/10] w-full bg-black/10">
+              {/* 이미지 원본 전체 온전히 노출 */}
+              <div className="relative flex-1 min-h-[350px] sm:min-h-[560px] w-full bg-black/25 p-4 sm:p-6 flex items-center justify-center">
                 <Image
                   src={selectedItem.imageUrl}
                   alt={selectedItem.title}
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 800px"
-                  className="object-cover"
+                  sizes="(max-width: 1400px) 100vw, 1200px"
+                  className="object-contain drop-shadow-2xl"
                 />
               </div>
 
-              <div className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                  <span className="inline-block text-xs font-bold text-[#613F75] uppercase tracking-wider mb-1">
-                    {selectedItem.category}
-                  </span>
-                  <h2 className="text-2xl font-extrabold text-[#613F75]">
+              {/* 하단 정보 섹션 */}
+              <div className="p-6 bg-[#F7E7EE] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  {selectedItem.exhibitions && selectedItem.exhibitions.length > 0 && (
+                    <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                      {selectedItem.exhibitions.map((ex) => (
+                        <span
+                          key={ex}
+                          className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#613F75] text-[#E5C3D1]"
+                        >
+                          {ex}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <h2 className="text-xl sm:text-2xl font-extrabold text-[#613F75]">
                     {selectedItem.title}
                   </h2>
-                  <p className="text-sm text-[#4E2B5C]">Photo by {selectedItem.author}</p>
+                  <p className="text-sm text-[#4E2B5C]">작가: {selectedItem.author}</p>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    onClick={(e) => handleLike(selectedItem.id, e)}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold bg-[#613F75] text-[#E5C3D1] hover:opacity-90 transition-opacity cursor-pointer"
-                  >
-                    <span>♥</span>
-                    <span>{selectedItem.likes}</span>
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setSelectedItem(null)}
-                    className="px-4 py-2 rounded-full text-sm font-semibold bg-[#E5C3D1] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1] transition-colors cursor-pointer"
+                    className="px-6 py-2.5 rounded-full text-sm font-bold bg-[#613F75] text-[#E5C3D1] hover:opacity-95 transition-opacity cursor-pointer shadow-md"
                   >
-                    Close
+                    닫기
                   </button>
                 </div>
               </div>
@@ -314,7 +620,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* Modal: Exhibition Special Showcase */}
+        {/* Modal: 전시회 특별 안내 모달 (두 전시회 탭 포함) */}
         {isExhibitionModalOpen && (
           <div
             role="dialog"
@@ -323,18 +629,18 @@ export default function Home() {
             onClick={() => setIsExhibitionModalOpen(false)}
           >
             <div
-              className="relative max-w-2xl w-full bg-[#F7E7EE] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#613F75]/30 space-y-6"
+              className="relative max-w-2xl w-full bg-[#F7E7EE] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between border-b border-[#613F75]/20 pb-4">
+              <div className="flex items-center justify-between pb-4">
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">🏛️</span>
                   <div>
                     <span className="text-[11px] font-bold text-[#613F75] uppercase tracking-wider block">
-                      Special Exhibition 2026
+                      COCO 갤러리 기획전
                     </span>
                     <h2 className="text-2xl font-extrabold text-[#613F75]">
-                      Shadows & Horizons
+                      전시회 안내
                     </h2>
                   </div>
                 </div>
@@ -346,17 +652,66 @@ export default function Home() {
                 </button>
               </div>
 
-              <div className="space-y-4 text-sm text-[#4E2B5C] leading-relaxed">
-                <div className="bg-[#E5C3D1]/50 p-4 rounded-2xl border border-[#613F75]/15 space-y-1">
-                  <p className="font-semibold text-[#613F75]">🗓️ Exhibition Period: March 1, 2026 – June 30, 2026</p>
-                  <p className="font-semibold text-[#613F75]">📍 Venue: COCO Gallery Online Pavilion</p>
-                </div>
+              {/* 모달 안의 두 전시회 선택 버튼 */}
+              <div className="flex gap-2 pb-2">
+                <button
+                  onClick={() => setModalExhibitionTab("무한상상 AI아트전")}
+                  className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    modalExhibitionTab === "무한상상 AI아트전"
+                      ? "bg-[#613F75] text-[#E5C3D1] shadow-md"
+                      : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#ebd0dc]"
+                  }`}
+                >
+                  <span>🎨</span>
+                  <span>무한상상 AI아트전 (3작품)</span>
+                </button>
 
-                <p>
-                  <strong>Shadows & Horizons</strong> explores the juxtaposition of light, shade, and tranquil horizons.
-                  Discover captivating moments captured by photographers around the world.
-                </p>
+                <button
+                  onClick={() => setModalExhibitionTab("AI로 그리는 우리 동네 이야기")}
+                  className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    modalExhibitionTab === "AI로 그리는 우리 동네 이야기"
+                      ? "bg-[#613F75] text-[#E5C3D1] shadow-md"
+                      : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#ebd0dc]"
+                  }`}
+                >
+                  <span>🏘️</span>
+                  <span>AI로 그리는 우리 동네 이야기 (6작품)</span>
+                </button>
               </div>
+
+              {/* 선택된 전시회 소개 내용 */}
+              {modalExhibitionTab === "무한상상 AI아트전" ? (
+                <div className="space-y-4 text-sm text-[#4E2B5C] leading-relaxed">
+                  <div className="bg-[#E5C3D1]/50 p-4 rounded-2xl space-y-1">
+                    <p className="font-semibold text-[#613F75]">🎨 기획 테마: 무한상상 AI아트전</p>
+                    <p className="font-semibold text-[#613F75]">🖼️ 출품작: 엄선된 3개 작품 전시</p>
+                    <p className="text-xs text-[#5D3A6C]">
+                      • 빛의 손끝, AI 기억의 파편 사이에서<br />
+                      • 스마트시티_내일의 동네, 오늘의 상상<br />
+                      • 계절의 윤회: 자전거, 돔, 그리고 시간의 곡선
+                    </p>
+                  </div>
+                  <p>
+                    <strong>무한상상 AI아트전</strong>은 인공지능과 인간의 예술적 교감을 통해 탄생한 6가지 다채로운 시선을 한자리에서 선보입니다.
+                    무한한 상상력과 미적 실험이 담긴 모든 작품들을 자유롭게 감상해 보세요.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4 text-sm text-[#4E2B5C] leading-relaxed">
+                  <div className="bg-[#E5C3D1]/50 p-4 rounded-2xl space-y-1">
+                    <p className="font-semibold text-[#613F75]">🏘️ 기획 테마: AI로 그리는 우리 동네 이야기</p>
+                    <p className="font-semibold text-[#613F75]">🖼️ 출품작: 엄선된 3개 특별작품 전시</p>
+                    <p className="text-xs text-[#5D3A6C]">
+                      • 스마트시티_내일의 동네, 오늘의 상상<br />
+                      • 계절의 윤회: 자전거, 돔, 그리고 시간의 곡선<br />
+                      • 빛의 손끝, AI 기억의 파편 사이에서
+                    </p>
+                  </div>
+                  <p>
+                    <strong>AI로 그리는 우리 동네 이야기</strong>는 내일의 스마트 동네와 정겨운 시간의 결, 사람과 사람 사이의 온기를 집중 조명한 기획 전시입니다.
+                  </p>
+                </div>
+              )}
 
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
@@ -364,15 +719,18 @@ export default function Home() {
                   onClick={() => setIsExhibitionModalOpen(false)}
                   className="px-4 py-2.5 rounded-full text-xs font-semibold bg-[#E5C3D1] text-[#613F75] hover:bg-[#ebd0dc] cursor-pointer"
                 >
-                  Close
+                  닫기
                 </button>
                 <button
                   type="button"
-                  onClick={handleViewExhibitionCategory}
+                  onClick={() => {
+                    selectExhibition(modalExhibitionTab);
+                    setIsExhibitionModalOpen(false);
+                  }}
                   className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#613F75] text-[#E5C3D1] hover:opacity-90 shadow-md cursor-pointer flex items-center gap-1.5"
                 >
-                  <span>🏛️</span>
-                  <span>View Exhibition Collection</span>
+                  <span>👉</span>
+                  <span>이 전시 작품 관람하기</span>
                 </button>
               </div>
             </div>
@@ -388,11 +746,11 @@ export default function Home() {
             onClick={() => setIsAddModalOpen(false)}
           >
             <div
-              className="relative max-w-md w-full bg-[#F7E7EE] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#613F75]/30 space-y-5"
+              className="relative max-w-md w-full bg-[#F7E7EE] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between border-b border-[#613F75]/20 pb-3">
-                <h2 className="text-xl font-bold text-[#613F75]">Submit New Photo</h2>
+              <div className="flex items-center justify-between pb-3">
+                <h2 className="text-xl font-bold text-[#613F75]">새로운 사진 등록</h2>
                 <button
                   onClick={() => setIsAddModalOpen(false)}
                   className="text-lg text-[#613F75] hover:text-[#3D234A] cursor-pointer"
@@ -404,59 +762,77 @@ export default function Home() {
               <form onSubmit={handleAddPhoto} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                    Artwork Title
+                    작품 제목
                   </label>
                   <input
                     type="text"
                     required
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    placeholder="e.g. Dawn in the Pine Forest"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 border border-[#613F75]/30 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
+                    placeholder="예: 푸른 숲의 아침"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                    Artist Name
+                    작가 이름
                   </label>
                   <input
                     type="text"
                     required
                     value={newAuthor}
                     onChange={(e) => setNewAuthor(e.target.value)}
-                    placeholder="e.g. John Doe"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 border border-[#613F75]/30 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
+                    placeholder="예: COCO"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                    Category
+                    카테고리
                   </label>
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value as GalleryItem["category"])}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 border border-[#613F75]/30 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
                   >
-                    <option value="Exhibition">Exhibition</option>
-                    <option value="Nature">Nature</option>
-                    <option value="Architecture">Architecture</option>
-                    <option value="Street">Street</option>
-                    <option value="Portrait">Portrait</option>
+                    <option value="Exhibition">전시회</option>
+                    <option value="Nature">자연</option>
+                    <option value="Architecture">건축/도시</option>
+                    <option value="Street">거리</option>
+                    <option value="Portrait">인물</option>
+                    <option value="Playground">놀이터</option>
                   </select>
                 </div>
 
+                {newCategory === "Exhibition" && (
+                  <div>
+                    <label className="block text-xs font-semibold text-[#613F75] mb-1">
+                      출품 전시회 선택
+                    </label>
+                    <select
+                      value={newExhibitionChoice}
+                      onChange={(e) => setNewExhibitionChoice(e.target.value as "both" | "art" | "town")}
+                      className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
+                    >
+                      <option value="both">양쪽 전시회 모두 출품</option>
+                      <option value="art">🎨 무한상상 AI아트전</option>
+                      <option value="town">🏘️ AI로 그리는 우리 동네 이야기</option>
+                    </select>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                    Image URL (Optional)
+                    이미지 경로 또는 URL
                   </label>
                   <input
-                    type="url"
+                    type="text"
                     value={newImageUrl}
                     onChange={(e) => setNewImageUrl(e.target.value)}
-                    placeholder="https://images.unsplash.com/... (Leave empty for default)"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 border border-[#613F75]/30 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
+                    placeholder="/album/photo-1.jpg 또는 웹 URL"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
                   />
                 </div>
 
@@ -466,13 +842,13 @@ export default function Home() {
                     onClick={() => setIsAddModalOpen(false)}
                     className="px-4 py-2 rounded-full text-xs font-semibold bg-[#E5C3D1] text-[#613F75] hover:bg-[#ebd0dc] cursor-pointer"
                   >
-                    Cancel
+                    취소
                   </button>
                   <button
                     type="submit"
                     className="px-5 py-2 rounded-full text-xs font-semibold bg-[#613F75] text-[#E5C3D1] hover:opacity-90 shadow-md cursor-pointer"
                   >
-                    Submit
+                    등록하기
                   </button>
                 </div>
               </form>
@@ -491,8 +867,8 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="mt-16 py-6 border-t border-[#613F75]/20 text-center text-xs text-[#5D3A6C]">
-        <p>© 2026 COCO Gallery. All rights reserved.</p>
+      <footer className="mt-16 py-6 text-center text-xs text-[#5D3A6C]">
+        <p>© 2026 COCO Gallery - 앨범 컬렉션. All rights reserved.</p>
       </footer>
     </div>
   );
