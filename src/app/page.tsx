@@ -12,6 +12,70 @@ import ContactSection from "@/components/ContactSection";
 
 type SubExhibitionType = "All" | "무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기";
 
+interface ExhibitionDetail {
+  badge: string;
+  icon: string;
+  title: string;
+  englishTitle: string;
+  subtitle: string;
+  period: string;
+  venue: string;
+  host: string;
+  note: string;
+  description: string;
+  artistNote: string;
+  artworks: string[];
+}
+
+const EXHIBITION_DETAILS: Record<
+  Exclude<SubExhibitionType, "All">,
+  ExhibitionDetail
+> = {
+  "무한상상 AI아트전": {
+    badge: "🎨 2025 회원전",
+    icon: "🎨",
+    title: "무한상상: AI 아트전",
+    englishTitle: "Infinite Imagination: AI Art Exhibition",
+    subtitle: "광명시 & 경기 남부 AI 아트 창작 동아리 회원전 2025 (총 9명 작가 · 24작품)",
+    period: "2025년 8월 1일 – 8월 30일",
+    venue: "광명시 연서도서관 갤러리 (경기도 광명시 연서일로 10)",
+    host: "주최: 광명시 & 경기 남부 AI 아트 창작 동아리 · 후원: 광명시 연서도서관",
+    note: "입장료 무료 · 평일 09:00~22:00 / 주말 09:00~17:00 (매주 금요일·법정공휴일 휴관)",
+    description:
+      "기술과 예술, 현실과 상상, 현재와 미래가 만나는 무한상상의 세계로 여러분을 초대합니다. AI를 단순한 도구가 아닌 무한한 상상력을 현실로 만드는 새로운 창작 파트너로 삼아 생태도시와 공존, 환경과 업사이클링, 스마트 시티의 미래, 기술과 인간성의 조화를 탐구한 전시입니다.",
+    artistNote:
+      "장미경(COCO) 작가는 미니어처와 기하학적 추상을 통해 기술이 스며든 따뜻한 일상 공간을 구현하며, AI와 인간 언어의 교차점에서 감정과 기억의 새로운 관계를 시적인 비유로 탐구합니다.",
+    artworks: [
+      "스마트시티_내일의 동네, 오늘의 상상",
+      "계절의 윤회: 자전거, 돔, 그리고 시간의 곡선",
+      "빛의 손끝, AI 기억의 파편 사이에서",
+    ],
+  },
+  "AI로 그리는 우리 동네 이야기": {
+    badge: "🏘️ 2026 기획전",
+    icon: "🏘️",
+    title: "AI로 그리는 우리 동네 이야기",
+    englishTitle: "Our Neighborhood Reimagined through AI",
+    subtitle: "2026년 AI와 예술의 향연 — 새로운 시선으로 따라가는 익숙한 길",
+    period: "2026년 4월 2일 – 4월 29일",
+    venue: "광명도서관 1층 아트갤러리 (광명시)",
+    host: "광명시 & 경기 남부 AI 아트 창작동아리",
+    note: "Where Local Life Meets Digital Artistry · 지역의 삶이 디지털 예술성을 만나는 곳",
+    description:
+      "인공지능(AI) 기술을 활용해 지역과 사람, 그리고 예술을 연결하는 새로운 방식으로 기획한 창작 전시입니다. '우리 동네'라는 가장 가까운 삶의 공간을 주제로 AI 이미지 창작, 디지털 페인팅, 콜라주 등 다양한 예술 표현을 통해 지역사회에 대한 애정과 사람 간의 온기를 전합니다.",
+    artistNote:
+      "장미경(COCO) 작가는 <포근한 하늘 아래, 눈 위에 남겨진 이야기> 등을 통해 직물적 질감의 하늘과 미니어처 도시를 결합하여, 차가운 계절 속에서도 따뜻함이 머무는 감정의 밀도와 기억의 축적 과정을 시각화합니다.",
+    artworks: [
+      "멀리 보이는 도시, 이어진 시간들",
+      "포근한 하늘 아래, 눈 위에 남겨진 이야기",
+      "봄의 순간, 그리고 기록",
+      "빛의 손끝, AI 기억의 파편 사이에서",
+      "스마트시티_내일의 동네, 오늘의 상상",
+      "계절의 윤회: 자전거, 돔, 그리고 시간의 곡선",
+    ],
+  },
+};
+
 const CATEGORY_TABS = [
   { key: "All", label: "전체" },
   { key: "Exhibition", label: "🏛️ 전시회" },
@@ -253,7 +317,7 @@ export default function Home() {
                   </div>
 
                   <div className="py-1 space-y-1">
-                    {/* 버튼 1: 무한상상 AI아트전 (6개 전체) */}
+                    {/* 버튼 1: 무한상상 AI아트전 (3개 작품) */}
                     <button
                       onClick={() => selectExhibition("무한상상 AI아트전")}
                       className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
@@ -266,13 +330,13 @@ export default function Home() {
                         <span className="text-base">🎨</span>
                         <div>
                           <p className="font-bold">무한상상 AI아트전</p>
-                          <p className="text-[10px] opacity-80">전체 6개 작품 특별 전시</p>
+                          <p className="text-[10px] opacity-80">2025 연서도서관 회원전 (3작품)</p>
                         </div>
                       </div>
-                      <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">6</span>
+                      <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">3</span>
                     </button>
 
-                    {/* 버튼 2: AI로 그리는 우리 동네 이야기 (3개 작품) */}
+                    {/* 버튼 2: AI로 그리는 우리 동네 이야기 (6개 작품) */}
                     <button
                       onClick={() => selectExhibition("AI로 그리는 우리 동네 이야기")}
                       className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
@@ -285,10 +349,10 @@ export default function Home() {
                         <span className="text-base">🏘️</span>
                         <div>
                           <p className="font-bold">AI로 그리는 우리 동네 이야기</p>
-                          <p className="text-[10px] opacity-80">우리 곁의 따뜻한 일상과 마을</p>
+                          <p className="text-[10px] opacity-80">2026 광명도서관 기획전 (6작품)</p>
                         </div>
                       </div>
-                      <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">3</span>
+                      <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">6</span>
                     </button>
                   </div>
 
@@ -387,6 +451,44 @@ export default function Home() {
                   <span>AI로 그리는 우리 동네 이야기 (6)</span>
                 </button>
               </div>
+
+              {/* 팜플렛 기반 전시 소개 배너 카드 */}
+              {selectedSubExhibition !== "All" && (
+                <div className="mt-5 max-w-3xl mx-auto text-left bg-[#F7E7EE] border border-[#613F75]/20 rounded-3xl p-5 sm:p-6 shadow-md space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#613F75] text-[#E5C3D1] mb-1.5">
+                        {EXHIBITION_DETAILS[selectedSubExhibition].badge}
+                      </span>
+                      <h2 className="text-lg sm:text-xl font-extrabold text-[#613F75]">
+                        {EXHIBITION_DETAILS[selectedSubExhibition].title}
+                      </h2>
+                      <p className="text-xs font-medium text-[#5D3A6C]">
+                        {EXHIBITION_DETAILS[selectedSubExhibition].englishTitle} · {EXHIBITION_DETAILS[selectedSubExhibition].subtitle}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openExhibitionModalWithTab(selectedSubExhibition)}
+                      className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#E5C3D1] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1] transition-colors cursor-pointer shrink-0"
+                    >
+                      전시 상세 안내 ⓘ
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#613F75] bg-white/60 rounded-2xl px-4 py-2.5">
+                    <span>🗓️ {EXHIBITION_DETAILS[selectedSubExhibition].period}</span>
+                    <span>📍 {EXHIBITION_DETAILS[selectedSubExhibition].venue}</span>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-[#4E2B5C] leading-relaxed">
+                    {EXHIBITION_DETAILS[selectedSubExhibition].description}
+                  </p>
+                  <p className="text-xs text-[#5D3A6C] leading-relaxed border-l-2 border-[#613F75]/40 pl-3">
+                    {EXHIBITION_DETAILS[selectedSubExhibition].artistNote}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </header>
@@ -679,39 +781,44 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* 선택된 전시회 소개 내용 */}
-              {modalExhibitionTab === "무한상상 AI아트전" ? (
-                <div className="space-y-4 text-sm text-[#4E2B5C] leading-relaxed">
-                  <div className="bg-[#E5C3D1]/50 p-4 rounded-2xl space-y-1">
-                    <p className="font-semibold text-[#613F75]">🎨 기획 테마: 무한상상 AI아트전</p>
-                    <p className="font-semibold text-[#613F75]">🖼️ 출품작: 엄선된 3개 작품 전시</p>
-                    <p className="text-xs text-[#5D3A6C]">
-                      • 빛의 손끝, AI 기억의 파편 사이에서<br />
-                      • 스마트시티_내일의 동네, 오늘의 상상<br />
-                      • 계절의 윤회: 자전거, 돔, 그리고 시간의 곡선
-                    </p>
+              {/* 선택된 전시회 소개 내용 (전시 팜플렛 기반) */}
+              {(() => {
+                const detail = EXHIBITION_DETAILS[modalExhibitionTab];
+                return (
+                  <div className="space-y-4 text-sm text-[#4E2B5C] leading-relaxed max-h-[55vh] overflow-y-auto pr-1">
+                    <div className="bg-[#E5C3D1]/50 p-4 rounded-2xl space-y-1.5">
+                      <p className="font-extrabold text-[#613F75] text-base">
+                        {detail.icon} {detail.title}
+                      </p>
+                      <p className="text-xs font-semibold text-[#5D3A6C]">{detail.subtitle}</p>
+                      <div className="pt-1 space-y-0.5 text-xs text-[#4E2B5C]">
+                        <p><strong>🗓️ 전시 기간:</strong> {detail.period}</p>
+                        <p><strong>📍 전시 장소:</strong> {detail.venue}</p>
+                        <p><strong>🏛️ 주최/후원:</strong> {detail.host}</p>
+                        <p><strong>ℹ️ 안내:</strong> {detail.note}</p>
+                      </div>
+                    </div>
+
+                    <p>{detail.description}</p>
+
+                    <div className="bg-white/60 p-3.5 rounded-2xl border border-[#613F75]/15 space-y-1.5">
+                      <p className="text-xs font-bold text-[#613F75]">✍️ 장미경(COCO) 작가 노트</p>
+                      <p className="text-xs text-[#4E2B5C] leading-relaxed">{detail.artistNote}</p>
+                    </div>
+
+                    <div className="bg-white/50 p-3.5 rounded-2xl">
+                      <p className="text-xs font-bold text-[#613F75] mb-1">
+                        🖼️ 갤러리 수록 출품작 ({detail.artworks.length}작품)
+                      </p>
+                      <div className="text-xs text-[#5D3A6C] leading-relaxed space-y-0.5">
+                        {detail.artworks.map((title) => (
+                          <span key={title} className="block">• {title}</span>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                  <p>
-                    <strong>무한상상 AI아트전</strong>은 인공지능과 인간의 예술적 교감을 통해 탄생한 6가지 다채로운 시선을 한자리에서 선보입니다.
-                    무한한 상상력과 미적 실험이 담긴 모든 작품들을 자유롭게 감상해 보세요.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-4 text-sm text-[#4E2B5C] leading-relaxed">
-                  <div className="bg-[#E5C3D1]/50 p-4 rounded-2xl space-y-1">
-                    <p className="font-semibold text-[#613F75]">🏘️ 기획 테마: AI로 그리는 우리 동네 이야기</p>
-                    <p className="font-semibold text-[#613F75]">🖼️ 출품작: 엄선된 3개 특별작품 전시</p>
-                    <p className="text-xs text-[#5D3A6C]">
-                      • 스마트시티_내일의 동네, 오늘의 상상<br />
-                      • 계절의 윤회: 자전거, 돔, 그리고 시간의 곡선<br />
-                      • 빛의 손끝, AI 기억의 파편 사이에서
-                    </p>
-                  </div>
-                  <p>
-                    <strong>AI로 그리는 우리 동네 이야기</strong>는 내일의 스마트 동네와 정겨운 시간의 결, 사람과 사람 사이의 온기를 집중 조명한 기획 전시입니다.
-                  </p>
-                </div>
-              )}
+                );
+              })()}
 
               <div className="flex items-center justify-end gap-3 pt-2">
                 <button
