@@ -8,6 +8,7 @@ import ColoringBook from "@/components/ColoringBook";
 import PuzzleGame from "@/components/PuzzleGame";
 import MiniGames from "@/components/MiniGames";
 import ContactSection from "@/components/ContactSection";
+import FreeBoard from "@/components/FreeBoard";
 
 type SubExhibitionType = "All" | "무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기";
 
@@ -77,12 +78,10 @@ const EXHIBITION_DETAILS: Record<
 
 const CATEGORY_TABS = [
   { key: "All", label: "전체" },
-  { key: "Exhibition", label: "🏛️ 전시회" },
   { key: "Nature", label: "자연" },
   { key: "Architecture", label: "건축/도시" },
   { key: "Street", label: "거리" },
   { key: "Portrait", label: "인물" },
-  { key: "Playground", label: "🎪 놀이터" },
 ] as const;
 
 const CATEGORY_LABEL_MAP: Record<string, string> = {
@@ -95,31 +94,22 @@ const CATEGORY_LABEL_MAP: Record<string, string> = {
   Playground: "🎪 놀이터",
 };
 
-const STORAGE_KEY = "coco_gallery_items_album_v10";
-
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedSubExhibition, setSelectedSubExhibition] = useState<SubExhibitionType>("All");
   const [selectedPlaygroundItem, setSelectedPlaygroundItem] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [items, setItems] = useState<GalleryItem[]>(COCO_ALBUM_ITEMS);
+  const [items] = useState<GalleryItem[]>(COCO_ALBUM_ITEMS);
   const [selectedItem, setSelectedItem] = useState<GalleryItem | null>(null);
 
   // Modals & Popovers
-  const [isAddModalOpen, setIsAddModalOpen] = useState<boolean>(false);
   const [isExhibitionModalOpen, setIsExhibitionModalOpen] = useState<boolean>(false);
   const [modalExhibitionTab, setModalExhibitionTab] = useState<"무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기">("무한상상 AI아트전");
   const [isExhibitionDropdownOpen, setIsExhibitionDropdownOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // New photo form state
-  const [newTitle, setNewTitle] = useState("");
-  const [newAuthor, setNewAuthor] = useState("COCO");
-  const [newCategory, setNewCategory] = useState<GalleryItem["category"]>("Exhibition");
-  const [newExhibitionChoice, setNewExhibitionChoice] = useState<"both" | "art" | "town">("both");
-  const [newImageUrl, setNewImageUrl] = useState("");
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -132,29 +122,6 @@ export default function Home() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Load from localStorage or initial
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        setItems(JSON.parse(saved));
-      } else {
-        setItems(COCO_ALBUM_ITEMS);
-      }
-    } catch {
-      setItems(COCO_ALBUM_ITEMS);
-    }
-  }, []);
-
-  const saveItems = (updated: GalleryItem[]) => {
-    setItems(updated);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignore write errors
-    }
-  };
-
   const showToast = (message: string) => {
     setToastMessage(message);
     setTimeout(() => {
@@ -162,8 +129,39 @@ export default function Home() {
     }, 2500);
   };
 
+  const matchesSearchQuery = (item: GalleryItem, query: string) => {
+    const rawQuery = query.trim().toLowerCase();
+    if (!rawQuery) return true;
+    const compactQuery = rawQuery.replace(/\s+/g, "");
+
+    const categoryKeywords = [
+      item.category,
+      CATEGORY_LABEL_MAP[item.category] || "",
+      ...(item.categories ?? []).flatMap((cat) => [cat, CATEGORY_LABEL_MAP[cat] || ""]),
+    ];
+
+    const exhibitionKeywords = (item.exhibitions ?? []).flatMap((ex) => {
+      const detail = EXHIBITION_DETAILS[ex];
+      return detail ? [ex, detail.title, detail.englishTitle, detail.venue, detail.subtitle] : [ex];
+    });
+
+    const haystack = [
+      item.title ?? "",
+      item.author ?? "",
+      ...categoryKeywords,
+      ...exhibitionKeywords,
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    const compactHaystack = haystack.replace(/\s+/g, "");
+    return haystack.includes(rawQuery) || compactHaystack.includes(compactQuery);
+  };
+
   // Filter items
-  const filteredItems = items.filter((item) => {
+  const globalSearchItems = items.filter((item) => matchesSearchQuery(item, searchQuery));
+
+  const filteredItems = globalSearchItems.filter((item) => {
     let matchesCategory = true;
     if (selectedCategory === "Exhibition") {
       if (selectedSubExhibition === "All") {
@@ -173,54 +171,34 @@ export default function Home() {
       } else if (selectedSubExhibition === "AI로 그리는 우리 동네 이야기") {
         matchesCategory = !!item.exhibitions?.includes("AI로 그리는 우리 동네 이야기");
       }
-    } else if (selectedCategory !== "All") {
+    } else if (selectedCategory !== "All" && selectedCategory !== "Playground" && selectedCategory !== "Board") {
       matchesCategory =
         item.category === selectedCategory ||
-        !!item.categories?.includes(selectedCategory as any);
+        !!item.categories?.includes(selectedCategory as GalleryItem["category"]);
     }
 
-    const matchesSearch =
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (item.exhibitions && item.exhibitions.some((ex) => ex.toLowerCase().includes(searchQuery.toLowerCase())));
-
-    return matchesCategory && matchesSearch;
+    return matchesCategory;
   });
 
-  const handleAddPhoto = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim() || !newAuthor.trim()) return;
-
-    const fallbackUrl = "/album/photo-1.jpg";
-
-    let assignedExhibitions: ("무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기")[] = [];
-    if (newCategory === "Exhibition") {
-      if (newExhibitionChoice === "both") {
-        assignedExhibitions = ["무한상상 AI아트전", "AI로 그리는 우리 동네 이야기"];
-      } else if (newExhibitionChoice === "art") {
-        assignedExhibitions = ["무한상상 AI아트전"];
-      } else {
-        assignedExhibitions = ["AI로 그리는 우리 동네 이야기"];
-      }
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    if (value.trim() && (selectedCategory === "Playground" || selectedCategory === "Board")) {
+      setSelectedCategory("All");
     }
+  };
 
-    const newItem: GalleryItem = {
-      id: Date.now().toString(),
-      title: newTitle.trim(),
-      author: newAuthor.trim(),
-      category: newCategory,
-      exhibitions: assignedExhibitions,
-      imageUrl: newImageUrl.trim() || fallbackUrl,
-      width: 1200,
-      height: 900,
-    };
-
-    saveItems([newItem, ...items]);
-    setNewTitle("");
-    setNewAuthor("COCO");
-    setNewImageUrl("");
-    setIsAddModalOpen(false);
-    showToast("새 사진이 갤러리에 성공적으로 등록되었습니다!");
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) {
+      setSelectedCategory("All");
+      setSelectedSubExhibition("All");
+      return;
+    }
+    if (selectedCategory === "Playground" || selectedCategory === "Board" || filteredItems.length === 0) {
+      setSelectedCategory("All");
+      setSelectedSubExhibition("All");
+    }
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const selectExhibition = (exhibition: SubExhibitionType) => {
@@ -256,18 +234,40 @@ export default function Home() {
             빛과 고요함, 그리고 찰나의 순간들을 포착하는 미니멀한 갤러리
           </p>
 
-          {/* Search Bar & Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-2xl mx-auto pt-2">
-            <div className="relative w-full">
+          {/* Search Bar & Action Buttons (전시회 · 놀이터 · 자유게시판) */}
+          <div className="flex flex-col md:flex-row items-center justify-center gap-2.5 max-w-4xl mx-auto pt-2">
+            <form onSubmit={handleSearchSubmit} className="relative w-full md:flex-1">
+              <button
+                type="submit"
+                aria-label="검색 실행"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#613F75] hover:text-[#3D234A] cursor-pointer"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </button>
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="작품명, 작가명 또는 전시회 이름 검색..."
-                className="w-full px-4 py-2.5 rounded-full bg-[#F7E7EE] text-[#3D234A] placeholder-[#8C6B9F] text-sm focus:outline-none focus:ring-2 focus:ring-[#613F75] shadow-sm"
+                aria-label="작품 검색"
+                className="w-full pl-10 pr-10 py-2.5 rounded-full bg-[#F7E7EE] text-[#3D234A] placeholder-[#8C6B9F] text-sm focus:outline-none focus:ring-2 focus:ring-[#613F75] shadow-sm"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#613F75] hover:text-[#3D234A] px-1.5 py-0.5 rounded-full bg-[#E5C3D1] cursor-pointer"
                   aria-label="검색어 지우기"
@@ -275,96 +275,127 @@ export default function Home() {
                   ✕
                 </button>
               )}
-            </div>
+            </form>
 
-            {/* 전시회 버튼 (드롭다운 포함) */}
-            <div className="relative w-full sm:w-auto" ref={dropdownRef}>
+            <div className="grid grid-cols-3 md:flex items-center gap-2 w-full md:w-auto shrink-0">
+              {/* 1. 전시회 버튼 (드롭다운 포함) */}
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsExhibitionDropdownOpen((prev) => !prev)}
+                  className={`w-full md:w-auto px-3 md:px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1 ${
+                    isExhibitionDropdownOpen || selectedCategory === "Exhibition"
+                      ? "bg-[#613F75] text-[#E5C3D1]"
+                      : "bg-[#F7E7EE] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1]"
+                  }`}
+                >
+                  <span>🏛️</span>
+                  <span>전시회</span>
+                  <span className="text-[10px] ml-0.5">{isExhibitionDropdownOpen ? "▲" : "▼"}</span>
+                </button>
+
+                {/* '전시회' 안에 열리는 하위 메뉴 버튼들 */}
+                {isExhibitionDropdownOpen && (
+                  <div className="absolute left-0 mt-2 w-72 bg-[#F7E7EE] rounded-2xl shadow-2xl p-2 z-40 animate-in fade-in slide-in-from-top-2 duration-150 text-left">
+                    <div className="px-3 py-1.5 text-[11px] font-bold text-[#613F75] uppercase tracking-wider">
+                      전시회 목록 바로가기
+                    </div>
+
+                    <div className="py-1 space-y-1">
+                      {/* 버튼 1: 무한상상 AI아트전 (3개 작품) */}
+                      <button
+                        onClick={() => selectExhibition("무한상상 AI아트전")}
+                        className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                          selectedCategory === "Exhibition" && selectedSubExhibition === "무한상상 AI아트전"
+                            ? "bg-[#613F75] text-[#E5C3D1]"
+                            : "text-[#3D234A] hover:bg-[#E5C3D1] hover:text-[#613F75]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-base">🎨</span>
+                          <div>
+                            <p className="font-bold">무한상상 AI아트전</p>
+                            <p className="text-[10px] opacity-80">2025 연서도서관 회원전 (3작품)</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">3</span>
+                      </button>
+
+                      {/* 버튼 2: AI로 그리는 우리 동네 이야기 (6개 작품) */}
+                      <button
+                        onClick={() => selectExhibition("AI로 그리는 우리 동네 이야기")}
+                        className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                          selectedCategory === "Exhibition" && selectedSubExhibition === "AI로 그리는 우리 동네 이야기"
+                            ? "bg-[#613F75] text-[#E5C3D1]"
+                            : "text-[#3D234A] hover:bg-[#E5C3D1] hover:text-[#613F75]"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-base">🏘️</span>
+                          <div>
+                            <p className="font-bold">AI로 그리는 우리 동네 이야기</p>
+                            <p className="text-[10px] opacity-80">2026 광명도서관 기획전 (6작품)</p>
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">6</span>
+                      </button>
+                    </div>
+
+                    <div className="pt-2 mt-1 border-t border-[#613F75]/10 flex items-center justify-between px-2">
+                      <button
+                        onClick={() => selectExhibition("All")}
+                        className="text-[11px] font-semibold text-[#613F75] hover:underline py-1 px-1 cursor-pointer"
+                      >
+                        전시회 전체 보기
+                      </button>
+                      <button
+                        onClick={() => openExhibitionModalWithTab("무한상상 AI아트전")}
+                        className="text-[11px] font-semibold text-[#613F75] bg-[#E5C3D1] px-2.5 py-1 rounded-full hover:bg-[#613F75] hover:text-[#E5C3D1] transition-colors cursor-pointer"
+                      >
+                        전시 안내 ⓘ
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 2. 놀이터 버튼 */}
               <button
-                onClick={() => setIsExhibitionDropdownOpen((prev) => !prev)}
-                className={`w-full sm:w-auto px-5 py-2.5 rounded-full text-sm font-bold shadow-sm transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 ${
-                  isExhibitionDropdownOpen || selectedCategory === "Exhibition"
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("Playground");
+                  setSelectedSubExhibition("All");
+                  setIsExhibitionDropdownOpen(false);
+                }}
+                className={`w-full md:w-auto px-3 md:px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1 ${
+                  selectedCategory === "Playground"
                     ? "bg-[#613F75] text-[#E5C3D1]"
                     : "bg-[#F7E7EE] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1]"
                 }`}
               >
-                <span>🏛️</span>
-                <span>전시회</span>
-                <span className="text-xs ml-0.5">{isExhibitionDropdownOpen ? "▲" : "▼"}</span>
+                <span>🎪</span>
+                <span>놀이터</span>
               </button>
 
-              {/* '전시회' 안에 열리는 하위 메뉴 버튼들 */}
-              {isExhibitionDropdownOpen && (
-                <div className="absolute right-0 sm:left-0 sm:right-auto mt-2 w-72 bg-[#F7E7EE] rounded-2xl shadow-2xl p-2 z-40 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-[#613F75] uppercase tracking-wider">
-                    전시회 목록 바로가기
-                  </div>
-
-                  <div className="py-1 space-y-1">
-                    {/* 버튼 1: 무한상상 AI아트전 (3개 작품) */}
-                    <button
-                      onClick={() => selectExhibition("무한상상 AI아트전")}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                        selectedCategory === "Exhibition" && selectedSubExhibition === "무한상상 AI아트전"
-                          ? "bg-[#613F75] text-[#E5C3D1]"
-                          : "text-[#3D234A] hover:bg-[#E5C3D1] hover:text-[#613F75]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🎨</span>
-                        <div>
-                          <p className="font-bold">무한상상 AI아트전</p>
-                          <p className="text-[10px] opacity-80">2025 연서도서관 회원전 (3작품)</p>
-                        </div>
-                      </div>
-                      <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">3</span>
-                    </button>
-
-                    {/* 버튼 2: AI로 그리는 우리 동네 이야기 (6개 작품) */}
-                    <button
-                      onClick={() => selectExhibition("AI로 그리는 우리 동네 이야기")}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                        selectedCategory === "Exhibition" && selectedSubExhibition === "AI로 그리는 우리 동네 이야기"
-                          ? "bg-[#613F75] text-[#E5C3D1]"
-                          : "text-[#3D234A] hover:bg-[#E5C3D1] hover:text-[#613F75]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🏘️</span>
-                        <div>
-                          <p className="font-bold">AI로 그리는 우리 동네 이야기</p>
-                          <p className="text-[10px] opacity-80">2026 광명도서관 기획전 (6작품)</p>
-                        </div>
-                      </div>
-                      <span className="text-xs font-bold bg-[#613F75]/10 px-1.5 py-0.5 rounded">6</span>
-                    </button>
-                  </div>
-
-                  <div className="pt-2 mt-1 border-t border-[#613F75]/10 flex items-center justify-between px-2">
-                    <button
-                      onClick={() => selectExhibition("All")}
-                      className="text-[11px] font-semibold text-[#613F75] hover:underline py-1 px-1 cursor-pointer"
-                    >
-                      전시회 전체 보기
-                    </button>
-                    <button
-                      onClick={() => openExhibitionModalWithTab("무한상상 AI아트전")}
-                      className="text-[11px] font-semibold text-[#613F75] bg-[#E5C3D1] px-2.5 py-1 rounded-full hover:bg-[#613F75] hover:text-[#E5C3D1] transition-colors cursor-pointer"
-                    >
-                      전시 안내 ⓘ
-                    </button>
-                  </div>
-                </div>
-              )}
+              {/* 3. 자유게시판 버튼 */}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("Board");
+                  setSelectedSubExhibition("All");
+                  setSelectedPlaygroundItem(null);
+                  setIsExhibitionDropdownOpen(false);
+                }}
+                className={`w-full md:w-auto px-3 md:px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1 ${
+                  selectedCategory === "Board"
+                    ? "bg-[#613F75] text-[#E5C3D1]"
+                    : "bg-[#F7E7EE] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1]"
+                }`}
+              >
+                <span>📝</span>
+                <span>자유게시판</span>
+              </button>
             </div>
-
-            {/* Add Photo Button */}
-            <button
-              onClick={() => setIsAddModalOpen(true)}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-[#613F75] text-[#E5C3D1] text-sm font-semibold hover:opacity-90 shadow-md transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <span>+</span>
-              <span>사진 등록</span>
-            </button>
           </div>
 
           {/* Category Filter Tabs */}
@@ -376,12 +407,9 @@ export default function Home() {
                   key={tab.key}
                   onClick={() => {
                     setSelectedCategory(tab.key);
-                    if (tab.key !== "Exhibition") {
-                      setSelectedSubExhibition("All");
-                    }
-                    if (tab.key !== "Playground") {
-                      setSelectedPlaygroundItem(null);
-                    }
+                    setSelectedSubExhibition("All");
+                    setSelectedPlaygroundItem(null);
+                    setIsExhibitionDropdownOpen(false);
                   }}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer ${
                     isActive
@@ -476,8 +504,41 @@ export default function Home() {
           )}
         </header>
 
-        {/* 첨부 사진 참고: 한 줄에 3작품씩 보이는 핀터레스트 스타일 3열 Masonry 갤러리 */}
-        {selectedCategory === "Playground" ? (
+        {/* 검색 결과 안내 배너 (놀이터·자유게시판이 아닐 때 검색어가 있으면 표시) */}
+        <div ref={resultsRef}>
+          {selectedCategory !== "Playground" && selectedCategory !== "Board" && searchQuery.trim() !== "" && (
+            <div className="max-w-6xl mx-auto mb-6 px-4 py-3 rounded-2xl bg-[#F7E7EE] border border-[#613F75]/20 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#613F75] shadow-xs">
+              <div className="font-bold">
+                🔍 &ldquo;{searchQuery.trim()}&rdquo; 검색 결과:{" "}
+                <span className="text-[#3D234A] font-extrabold">{filteredItems.length}개</span> 작품
+                {selectedCategory !== "All" && globalSearchItems.length > filteredItems.length && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory("All");
+                      setSelectedSubExhibition("All");
+                    }}
+                    className="ml-2 underline font-bold text-[#613F75] hover:text-[#3D234A] cursor-pointer"
+                  >
+                    (전체 카테고리 {globalSearchItems.length}개 모두 보기)
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="px-3 py-1 rounded-full bg-[#E5C3D1] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1] text-xs font-bold transition-colors cursor-pointer"
+              >
+                검색 초기화 ✕
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* 자유게시판 / 놀이터 / 갤러리 본문 */}
+        {selectedCategory === "Board" ? (
+          <FreeBoard />
+        ) : selectedCategory === "Playground" ? (
           <section className="max-w-4xl mx-auto py-6 px-3 sm:py-10 sm:px-6 bg-[#F7E7EE] rounded-3xl border border-[#613F75]/20 text-center shadow-lg animate-in fade-in zoom-in-95 duration-300 overflow-hidden">
             {/* 놀이터 헤더 */}
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#E5C3D1] text-[#613F75] text-3xl mb-4 shadow-inner">
@@ -631,18 +692,41 @@ export default function Home() {
           </section>
         ) : (
           <div className="text-center py-20 bg-[#F7E7EE]/50 rounded-3xl max-w-lg mx-auto">
-            <p className="text-lg font-semibold text-[#613F75] mb-2">선택한 전시의 작품이 없습니다</p>
-            <p className="text-sm text-[#4E2B5C] mb-4">다른 전시회나 필터를 선택해 보세요.</p>
-            <button
-              onClick={() => {
-                setSearchQuery("");
-                setSelectedCategory("All");
-                setSelectedSubExhibition("All");
-              }}
-              className="px-4 py-2 text-xs font-semibold rounded-full bg-[#613F75] text-[#E5C3D1] hover:opacity-90 cursor-pointer"
-            >
-              전체 작품 보기
-            </button>
+            <p className="text-lg font-semibold text-[#613F75] mb-2">
+              {searchQuery.trim()
+                ? `'${searchQuery.trim()}'에 대한 검색 결과가 없습니다`
+                : "선택한 전시의 작품이 없습니다"}
+            </p>
+            <p className="text-sm text-[#4E2B5C] mb-4">
+              {searchQuery.trim()
+                ? "다른 키워드로 검색하거나 필터를 초기화해 보세요."
+                : "다른 전시회나 필터를 선택해 보세요."}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {selectedCategory !== "All" && globalSearchItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory("All");
+                    setSelectedSubExhibition("All");
+                  }}
+                  className="px-4 py-2 text-xs font-semibold rounded-full bg-[#E5C3D1] text-[#613F75] hover:opacity-90 cursor-pointer"
+                >
+                  전체 카테고리에서 검색 결과 보기 ({globalSearchItems.length}개)
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("All");
+                  setSelectedSubExhibition("All");
+                }}
+                className="px-4 py-2 text-xs font-semibold rounded-full bg-[#613F75] text-[#E5C3D1] hover:opacity-90 cursor-pointer"
+              >
+                전체 작품 보기
+              </button>
+            </div>
           </div>
         )}
 
@@ -823,125 +907,6 @@ export default function Home() {
                   <span>이 전시 작품 관람하기</span>
                 </button>
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* Modal: Add New Photo */}
-        {isAddModalOpen && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-            onClick={() => setIsAddModalOpen(false)}
-          >
-            <div
-              className="relative max-w-md w-full bg-[#F7E7EE] rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between pb-3">
-                <h2 className="text-xl font-bold text-[#613F75]">새로운 사진 등록</h2>
-                <button
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="text-lg text-[#613F75] hover:text-[#3D234A] cursor-pointer"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <form onSubmit={handleAddPhoto} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                    작품 제목
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    placeholder="예: 푸른 숲의 아침"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                    작가 이름
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newAuthor}
-                    onChange={(e) => setNewAuthor(e.target.value)}
-                    placeholder="예: COCO"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                    카테고리
-                  </label>
-                  <select
-                    value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as GalleryItem["category"])}
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
-                  >
-                    <option value="Exhibition">전시회</option>
-                    <option value="Nature">자연</option>
-                    <option value="Architecture">건축/도시</option>
-                    <option value="Street">거리</option>
-                    <option value="Portrait">인물</option>
-                    <option value="Playground">놀이터</option>
-                  </select>
-                </div>
-
-                {newCategory === "Exhibition" && (
-                  <div>
-                    <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                      출품 전시회 선택
-                    </label>
-                    <select
-                      value={newExhibitionChoice}
-                      onChange={(e) => setNewExhibitionChoice(e.target.value as "both" | "art" | "town")}
-                      className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
-                    >
-                      <option value="both">양쪽 전시회 모두 출품</option>
-                      <option value="art">🎨 무한상상 AI아트전</option>
-                      <option value="town">🏘️ AI로 그리는 우리 동네 이야기</option>
-                    </select>
-                  </div>
-                )}
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#613F75] mb-1">
-                    이미지 경로 또는 URL
-                  </label>
-                  <input
-                    type="text"
-                    value={newImageUrl}
-                    onChange={(e) => setNewImageUrl(e.target.value)}
-                    placeholder="/album/photo-1.jpg 또는 웹 URL"
-                    className="w-full px-3.5 py-2 rounded-xl bg-white/70 text-sm text-[#3D234A] focus:outline-none focus:ring-2 focus:ring-[#613F75]"
-                  />
-                </div>
-
-                <div className="pt-2 flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsAddModalOpen(false)}
-                    className="px-4 py-2 rounded-full text-xs font-semibold bg-[#E5C3D1] text-[#613F75] hover:bg-[#ebd0dc] cursor-pointer"
-                  >
-                    취소
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-5 py-2 rounded-full text-xs font-semibold bg-[#613F75] text-[#E5C3D1] hover:opacity-90 shadow-md cursor-pointer"
-                  >
-                    등록하기
-                  </button>
-                </div>
-              </form>
             </div>
           </div>
         )}

@@ -52,13 +52,28 @@ export default function EnglishOriginalPage() {
     }, 2500);
   };
 
-  const filteredItems = items.filter((item) => {
-    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
-    const matchesSearch =
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.author.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
+  const rawQuery = searchQuery.trim().toLowerCase();
+  const compactQuery = rawQuery.replace(/\s+/g, "");
+
+  const globalSearchItems = items.filter((item) => {
+    if (!rawQuery) return true;
+    const haystack = [item.title ?? "", item.author ?? "", item.category ?? ""]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(rawQuery) || haystack.replace(/\s+/g, "").includes(compactQuery);
   });
+
+  const filteredItems = globalSearchItems.filter((item) => {
+    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
+    return matchesCategory;
+  });
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchQuery.trim() || filteredItems.length === 0) {
+      setSelectedCategory("All");
+    }
+  };
 
   const handleLike = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -119,16 +134,38 @@ export default function EnglishOriginalPage() {
 
           {/* Search Bar & Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-2xl mx-auto pt-2">
-            <div className="relative w-full">
+            <form onSubmit={handleSearchSubmit} className="relative w-full">
+              <button
+                type="submit"
+                aria-label="Run search"
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#613F75] hover:text-[#3D234A] cursor-pointer"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="w-4 h-4"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </button>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by title or artist..."
-                className="w-full px-4 py-2.5 rounded-full bg-[#F7E7EE] border border-[#613F75]/30 text-[#3D234A] placeholder-[#8C6B9F] text-sm focus:outline-none focus:ring-2 focus:ring-[#613F75] shadow-inner"
+                placeholder="Search by title, artist, or category..."
+                aria-label="Search artworks"
+                className="w-full pl-10 pr-10 py-2.5 rounded-full bg-[#F7E7EE] border border-[#613F75]/30 text-[#3D234A] placeholder-[#8C6B9F] text-sm focus:outline-none focus:ring-2 focus:ring-[#613F75] shadow-inner"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#613F75] hover:text-[#3D234A] px-1.5 py-0.5 rounded-full bg-[#E5C3D1] cursor-pointer"
                   aria-label="Clear search"
@@ -136,7 +173,7 @@ export default function EnglishOriginalPage() {
                   ✕
                 </button>
               )}
-            </div>
+            </form>
 
             {/* Exhibition Button */}
             <button
@@ -177,6 +214,32 @@ export default function EnglishOriginalPage() {
             })}
           </div>
         </header>
+
+        {/* Search Results Summary */}
+        {rawQuery !== "" && (
+          <div className="mb-6 px-4 py-3 rounded-2xl bg-[#F7E7EE] border border-[#613F75]/20 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#613F75] shadow-xs">
+            <div className="font-bold">
+              🔍 Results for &ldquo;{searchQuery.trim()}&rdquo;:{" "}
+              <span className="text-[#3D234A] font-extrabold">{filteredItems.length}</span> artwork(s)
+              {selectedCategory !== "All" && globalSearchItems.length > filteredItems.length && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory("All")}
+                  className="ml-2 underline font-bold cursor-pointer"
+                >
+                  (Show all {globalSearchItems.length} across categories)
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="px-3 py-1 rounded-full bg-[#E5C3D1] text-[#613F75] hover:bg-[#613F75] hover:text-[#E5C3D1] text-xs font-bold transition-colors cursor-pointer"
+            >
+              Clear ✕
+            </button>
+          </div>
+        )}
 
         {/* Gallery Grid */}
         {filteredItems.length > 0 ? (
@@ -229,15 +292,26 @@ export default function EnglishOriginalPage() {
           <div className="text-center py-20 bg-[#F7E7EE]/50 rounded-3xl border border-[#613F75]/20 max-w-lg mx-auto">
             <p className="text-lg font-semibold text-[#613F75] mb-2">No results found</p>
             <p className="text-sm text-[#4E2B5C] mb-4">Try searching with different keywords or clear your filter.</p>
-            <button
-              onClick={() => {
-                setSearchQuery("");
-                setSelectedCategory("All");
-              }}
-              className="px-4 py-2 text-xs font-semibold rounded-full bg-[#613F75] text-[#E5C3D1] hover:opacity-90 cursor-pointer"
-            >
-              View All Photos
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {selectedCategory !== "All" && globalSearchItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory("All")}
+                  className="px-4 py-2 text-xs font-semibold rounded-full bg-[#E5C3D1] text-[#613F75] hover:opacity-90 cursor-pointer"
+                >
+                  Search All Categories ({globalSearchItems.length})
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategory("All");
+                }}
+                className="px-4 py-2 text-xs font-semibold rounded-full bg-[#613F75] text-[#E5C3D1] hover:opacity-90 cursor-pointer"
+              >
+                View All Photos
+              </button>
+            </div>
           </div>
         )}
 
