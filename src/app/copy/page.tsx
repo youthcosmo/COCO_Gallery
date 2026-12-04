@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { GALLERY_ITEMS } from "@/data/gallery-data";
 import { GalleryItem } from "@/types/gallery";
 import ContactSection from "@/components/ContactSection";
@@ -105,22 +104,6 @@ export default function EnglishOriginalPage() {
 
   return (
     <div className="min-h-screen flex flex-col justify-between">
-      {/* Top Banner: Switch to Korean Page */}
-      <div className="bg-[#613F75]/10 border-b border-[#613F75]/20 text-[#613F75] px-4 py-2 text-xs sm:text-sm font-medium flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="bg-[#613F75] text-[#E5C3D1] font-bold px-2 py-0.5 rounded-full text-xs">
-            Original (EN)
-          </span>
-          <span>Viewing the original English edition.</span>
-        </div>
-        <Link
-          href="/"
-          className="font-bold underline hover:text-[#3D234A] transition-colors flex items-center gap-1"
-        >
-          <span>← 한글 페이지로 이동 (/)</span>
-        </Link>
-      </div>
-
       <main className="px-4 py-12 sm:px-8 max-w-7xl mx-auto w-full">
         {/* Header Section */}
         <header className="text-center mb-10 space-y-4">

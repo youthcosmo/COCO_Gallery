@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { COCO_ALBUM_ITEMS } from "@/data/album-data";
 import { GalleryItem } from "@/types/gallery";
 import ColoringBook from "@/components/ColoringBook";
@@ -244,22 +243,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col justify-between">
-      {/* Top Banner: 영문 원문 이동 링크 */}
-      <div className="bg-[#613F75] text-[#E5C3D1] px-4 py-2 text-xs sm:text-sm font-medium flex flex-wrap items-center justify-between gap-2 shadow-md">
-        <div className="flex items-center gap-2">
-          <span className="bg-[#E5C3D1] text-[#613F75] font-bold px-2 py-0.5 rounded-full text-xs">
-            COCO 앨범 적용됨
-          </span>
-          <span>자유로운 사이즈의 테두리 없는 갤러리 뷰입니다.</span>
-        </div>
-        <Link
-          href="/copy"
-          className="underline hover:text-white font-semibold transition-colors flex items-center gap-1"
-        >
-          <span>👉 영문 원문 페이지로 이동 (/copy)</span>
-        </Link>
-      </div>
-
       <main className="px-4 py-12 sm:px-8 max-w-7xl mx-auto w-full">
         {/* Header Section */}
         <header className="text-center mb-12 space-y-4">
