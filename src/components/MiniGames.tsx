@@ -1126,43 +1126,67 @@ export default function MiniGames({ items }: MiniGamesProps) {
       {/* ======================================================== */}
       {activeGame === "minesweeper" && (
         <div className="space-y-6 max-w-lg mx-auto relative">
-          {/* 승리 시 실제 캔버스 폭죽이 전체 화면 여기저기 터지는 연출 */}
+          {/* 승리 시: 어두운 밤하늘 배경(z-40) -> 선명한 폭죽(z-50) -> 세련된 클리어 카드(z-55) */}
           {mineGameStatus === "won" && (
             <>
-              <FireworksOverlay onRestart={initMinesweeper} />
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-300">
-                <div className="relative text-center p-6 sm:p-8 bg-white/95 rounded-3xl shadow-2xl border-4 border-amber-400 animate-in zoom-in-95 duration-500 max-w-sm w-full">
-                  <div className="text-5xl mb-2 animate-bounce">🏆 🎆 🎇</div>
-                  <h3 className="text-2xl font-black text-[#613F75] mb-1">
-                    지뢰찾기 클리어!
+              <div className="fixed inset-0 z-40 bg-[#140A20]/75 backdrop-blur-xs animate-in fade-in duration-300" />
+              <FireworksOverlay zIndexClass="z-50" onRestart={initMinesweeper} />
+              <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 pointer-events-none">
+                <div className="pointer-events-auto relative text-center p-6 sm:p-7 bg-white/92 backdrop-blur-xl rounded-3xl shadow-[0_24px_64px_rgba(16,6,28,0.5)] border border-white/80 ring-1 ring-[#613F75]/15 animate-in zoom-in-95 duration-300 max-w-[330px] sm:max-w-sm w-full">
+                  <div className="w-12 h-12 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-[#613F75] to-[#8E5FA8] text-[#F7E7EE] flex items-center justify-center shadow-lg shadow-[#613F75]/25">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="w-6 h-6"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                      <path d="M4 22h16" />
+                      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                    </svg>
+                  </div>
+
+                  <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#8C6B9F] mb-1">
+                    Mission Complete
+                  </p>
+                  <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#3D234A] mb-1">
+                    지뢰찾기 클리어
                   </h3>
-                  <p className="text-xs text-[#5D3A6C] mb-5">
-                    화려한 폭죽과 함께 모든 지뢰를 완벽하게 탐지하셨습니다!
+                  <p className="text-xs text-[#613F75]/80 mb-5">
+                    모든 지뢰를 완벽하게 탐지했습니다
                   </p>
 
                   {/* 수치 데이터: 걸린 시간, 클릭수, 효율도 */}
-                  <div className="grid grid-cols-3 gap-2.5 bg-[#F7E7EE] p-3.5 rounded-2xl border border-[#613F75]/20 mb-6 text-center">
-                    <div>
-                      <div className="text-[10px] font-bold text-[#613F75] uppercase">
-                        ⏱️ 걸린 시간
+                  <div className="grid grid-cols-3 gap-2 mb-6 text-center">
+                    <div className="bg-[#F7E7EE]/90 rounded-2xl py-3 px-2 border border-[#613F75]/10">
+                      <div className="text-[11px] font-semibold text-[#613F75]/80 mb-0.5">
+                        걸린 시간
                       </div>
-                      <div className="text-base sm:text-lg font-black text-[#3D234A]">
+                      <div className="text-base sm:text-lg font-extrabold text-[#3D234A] tabular-nums">
                         {mineTime}초
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[10px] font-bold text-[#613F75] uppercase">
-                        👆 클릭수
+                    <div className="bg-[#F7E7EE]/90 rounded-2xl py-3 px-2 border border-[#613F75]/10">
+                      <div className="text-[11px] font-semibold text-[#613F75]/80 mb-0.5">
+                        클릭수
                       </div>
-                      <div className="text-base sm:text-lg font-black text-[#3D234A]">
+                      <div className="text-base sm:text-lg font-extrabold text-[#3D234A] tabular-nums">
                         {mineClicks}회
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[10px] font-bold text-[#613F75] uppercase">
-                        ⚡ 효율도
+                    <div className="bg-[#F7E7EE]/90 rounded-2xl py-3 px-2 border border-[#613F75]/10">
+                      <div className="text-[11px] font-semibold text-[#613F75]/80 mb-0.5">
+                        효율도
                       </div>
-                      <div className="text-base sm:text-lg font-black text-emerald-600">
+                      <div className="text-base sm:text-lg font-extrabold text-emerald-600 tabular-nums">
                         {Math.min(100, Math.round(((currentDiffConfig.rows * currentDiffConfig.cols - currentDiffConfig.mines) / Math.max(mineClicks, 1)) * 100))}%
                       </div>
                     </div>
@@ -1170,9 +1194,9 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
                   <button
                     onClick={() => initMinesweeper()}
-                    className="w-full py-3 rounded-full text-sm font-black bg-[#613F75] text-[#E5C3D1] hover:scale-102 shadow-lg transition-transform cursor-pointer"
+                    className="w-full py-3 rounded-2xl text-sm font-bold bg-gradient-to-r from-[#613F75] to-[#7D5396] text-white hover:opacity-95 shadow-lg shadow-[#613F75]/25 transition-all cursor-pointer"
                   >
-                    🎉 한 번 더 도전하기
+                    다시 도전하기
                   </button>
                 </div>
               </div>
