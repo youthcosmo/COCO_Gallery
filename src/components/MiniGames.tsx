@@ -4,12 +4,13 @@ import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { GalleryItem } from "@/types/gallery";
 import FireworksOverlay from "@/components/FireworksOverlay";
+import OmokGame from "@/components/OmokGame";
 
 interface MiniGamesProps {
   items: GalleryItem[];
 }
 
-type MiniGameTab = "memory" | "difference" | "quiz" | "minesweeper";
+type MiniGameTab = "memory" | "difference" | "quiz" | "minesweeper" | "omok";
 
 // ==========================================
 // 2. 틀린그림찾기: 갤러리 6개 작품별 차이점 데이터 정의
@@ -687,14 +688,14 @@ export default function MiniGames({ items }: MiniGamesProps) {
   }, [activeGame]);
 
   return (
-    <div className="space-y-6">
-      {/* 미니게임 4대 코너 탭 전환 버튼 */}
-      <div className="bg-[#F7E7EE] p-3 rounded-2xl border border-[#613F75]/20 flex flex-wrap items-center justify-center gap-2.5">
+    <div className="space-y-4">
+      {/* 미니게임 5대 코너 탭 전환 버튼 */}
+      <div className="bg-[#F7E7EE] p-2 sm:p-2.5 rounded-2xl border border-[#613F75]/20 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <button
           onClick={() => setActiveGame("memory")}
-          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
             activeGame === "memory"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-md scale-105"
+              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
               : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
           }`}
         >
@@ -704,9 +705,9 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
         <button
           onClick={() => setActiveGame("difference")}
-          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
             activeGame === "difference"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-md scale-105"
+              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
               : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
           }`}
         >
@@ -716,9 +717,9 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
         <button
           onClick={() => setActiveGame("quiz")}
-          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
             activeGame === "quiz"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-md scale-105"
+              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
               : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
           }`}
         >
@@ -728,14 +729,26 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
         <button
           onClick={() => setActiveGame("minesweeper")}
-          className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
             activeGame === "minesweeper"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-md scale-105"
+              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
               : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
           }`}
         >
           <span>💣</span>
-          <span>갤러리 지뢰찾기</span>
+          <span>지뢰찾기</span>
+        </button>
+
+        <button
+          onClick={() => setActiveGame("omok")}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+            activeGame === "omok"
+              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+              : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+          }`}
+        >
+          <span>⚫</span>
+          <span>오목 게임</span>
         </button>
       </div>
 
@@ -1279,6 +1292,11 @@ export default function MiniGames({ items }: MiniGamesProps) {
           </div>
         </div>
       )}
+
+      {/* ======================================================== */}
+      {/* 5. 오목 게임 (AI 대결 / 2인 대전) */}
+      {/* ======================================================== */}
+      {activeGame === "omok" && <OmokGame />}
     </div>
   );
 }

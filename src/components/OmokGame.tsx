@@ -305,39 +305,48 @@ function chooseAiMove(
 
     let total = 0;
     if (difficulty === "easy") {
-      // 초급: 상대 5목은 75% 정도만 우선 방어하고 가벼운 가중치 + 랜덤성
-      const defWeight = def.makesFive ? 0.6 : 0.45;
-      const noise = Math.random() * 4500;
-      total = atk.score * 0.65 + def.score * defWeight + centerBonus + noise;
+      // 초급: 가볍고 편안하게 즐길 수 있는 친근한 난이도
+      const defFiveBonus = def.makesFive ? (Math.random() < 0.35 ? 120_000 : 0) : 0;
+      const noise = Math.random() * 18_000;
+      total = defFiveBonus + atk.score * 0.25 + def.score * 0.2 + centerBonus + noise;
     } else if (difficulty === "medium") {
-      // 중급: 필수 방어(5목/활사) 확실히 챙기며 약간의 변수 허용
-      if (def.makesFive) total += 60_000_000;
-      else if (atk.openFourCount > 0) total += 8_000_000;
-      else if (def.openFourCount > 0) total += 4_500_000;
-      total += atk.score + def.score * 0.95 + centerBonus + Math.random() * 600;
+      // 중급: 부담 없이 주고받는 적당한 긴장감의 난이도
+      const defFiveBonus = def.makesFive ? 2_000_000 : 0;
+      const openFourAtk = atk.openFourCount > 0 ? 400_000 : 0;
+      const openFourDef = def.openFourCount > 0 ? 150_000 : 0;
+      const noise = Math.random() * 8_000;
+      total = defFiveBonus + openFourAtk + openFourDef + atk.score * 0.65 + def.score * 0.55 + centerBonus + noise;
     } else {
-      // 상급: 공격/방어 + 다중 위협 포크 + 1수 앞 압박 최적화
-      if (def.makesFive) total += 75_000_000;
-      else if (atk.openFourCount > 0) total += 12_000_000;
-      else if (def.openFourCount > 0) total += 6_000_000;
+      // 상급: 전략적인 공방을 즐기는 모드
+      if (def.makesFive) total += 50_000_000;
+      else if (atk.openFourCount > 0) total += 6_000_000;
+      else if (def.openFourCount > 0) total += 3_000_000;
       else if (atk.fourThreatCount >= 2 || (atk.fourThreatCount >= 1 && atk.openThreeCount >= 1)) {
-        total += 3_000_000;
-      } else if (def.fourThreatCount >= 2 || (def.fourThreatCount >= 1 && def.openThreeCount >= 1)) {
-        total += 2_200_000;
+        total += 1_500_000;
       }
-      total += atk.score * 1.15 + def.score * 1.08 + centerBonus;
+      total += atk.score + def.score * 0.95 + centerBonus + Math.random() * 1_500;
     }
 
     scored.push({ r, c, total });
   }
 
   scored.sort((a, b) => b.total - a.total);
+  if (difficulty === "easy") {
+    const pool = Math.min(4, scored.length);
+    const picked = scored[Math.floor(Math.random() * pool)];
+    return [picked.r, picked.c];
+  }
+  if (difficulty === "medium" && scored[0].total < 1_000_000) {
+    const pool = Math.min(2, scored.length);
+    const picked = scored[Math.floor(Math.random() * pool)];
+    return [picked.r, picked.c];
+  }
   return [scored[0].r, scored[0].c];
 }
 
 export default function OmokGame() {
   const [playMode, setPlayMode] = useState<PlayMode>("ai");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [difficulty, setDifficulty] = useState<Difficulty>("easy");
   const [humanStone, setHumanStone] = useState<1 | 2>(1);
   const [forbidDoubleThree, setForbidDoubleThree] = useState<boolean>(true);
 

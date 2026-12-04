@@ -9,7 +9,6 @@ import PuzzleGame from "@/components/PuzzleGame";
 import MiniGames from "@/components/MiniGames";
 import ContactSection from "@/components/ContactSection";
 import FreeBoard from "@/components/FreeBoard";
-import OmokGame from "@/components/OmokGame";
 
 type SubExhibitionType = "All" | "무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기";
 
@@ -98,9 +97,15 @@ const CATEGORY_LABEL_MAP: Record<string, string> = {
 const PLAYGROUND_MENU = [
   { key: "coloring", icon: "🎨", title: "컬러링북", desc: "만화 라인 도안 색칠하기" },
   { key: "puzzle", icon: "🧩", title: "퍼즐 맞추기", desc: "직소 · 12사각 · 슬라이딩" },
-  { key: "mini-game", icon: "🕹️", title: "미니 게임", desc: "카드짝 · 틀린그림 · 퀴즈 · 지뢰" },
-  { key: "omok", icon: "⚫", title: "오목 게임", desc: "AI 대결 · 2인 오목 한판" },
+  { key: "mini-game", icon: "🕹️", title: "미니 게임", desc: "카드짝 · 틀린그림 · 퀴즈 · 지뢰 · 오목" },
 ] as const;
+
+const getMainMenuBtnClass = (isActive: boolean) =>
+  `px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 active:bg-[#D8BEE6] active:text-[#3D234A] ${
+    isActive
+      ? "bg-[#D8BEE6] text-[#3D234A] ring-2 ring-[#613F75]/60 shadow-inner"
+      : "bg-[#613F75] text-[#E5C3D1] hover:bg-[#7A5491]"
+  }`;
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -293,11 +298,9 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setIsExhibitionDropdownOpen((prev) => !prev)}
-                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 ${
+                className={getMainMenuBtnClass(
                   isExhibitionDropdownOpen || selectedCategory === "Exhibition"
-                    ? "bg-[#3D234A] text-white ring-2 ring-[#613F75]/40 scale-105"
-                    : "bg-[#613F75] text-[#E5C3D1] hover:bg-[#4E2B5C]"
-                }`}
+                )}
               >
                 <span>🏛️</span>
                 <span>전시회</span>
@@ -377,11 +380,7 @@ export default function Home() {
                 setSelectedSubExhibition("All");
                 setIsExhibitionDropdownOpen(false);
               }}
-              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 ${
-                selectedCategory === "Playground"
-                  ? "bg-[#3D234A] text-white ring-2 ring-[#613F75]/40 scale-105"
-                  : "bg-[#613F75] text-[#E5C3D1] hover:bg-[#4E2B5C]"
-              }`}
+              className={getMainMenuBtnClass(selectedCategory === "Playground")}
             >
               <span>🎪</span>
               <span>놀이터</span>
@@ -396,11 +395,7 @@ export default function Home() {
                 setSelectedPlaygroundItem(null);
                 setIsExhibitionDropdownOpen(false);
               }}
-              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 ${
-                selectedCategory === "Board"
-                  ? "bg-[#3D234A] text-white ring-2 ring-[#613F75]/40 scale-105"
-                  : "bg-[#613F75] text-[#E5C3D1] hover:bg-[#4E2B5C]"
-              }`}
+              className={getMainMenuBtnClass(selectedCategory === "Board")}
             >
               <span>📝</span>
               <span>자유게시판</span>
@@ -548,81 +543,98 @@ export default function Home() {
         {selectedCategory === "Board" ? (
           <FreeBoard />
         ) : selectedCategory === "Playground" ? (
-          <section className="max-w-4xl mx-auto py-6 px-3 sm:py-10 sm:px-6 bg-[#F7E7EE] rounded-3xl border border-[#613F75]/20 text-center shadow-lg animate-in fade-in zoom-in-95 duration-300 overflow-hidden">
-            {/* 놀이터 헤더 */}
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#E5C3D1] text-[#613F75] text-3xl mb-4 shadow-inner">
-              🎪
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#613F75] mb-2 tracking-tight">
-              COCO 놀이터
-            </h2>
-            <p className="text-sm sm:text-base text-[#4E2B5C] max-w-lg mx-auto leading-relaxed mb-8">
-              다양한 창작 활동과 즐길 거리를 경험해보세요. 원하는 메뉴를 선택해 주세요!
-            </p>
-
-            {/* 놀이터 내 메뉴 버튼 그룹: 특색 있는 테마 카드 버튼 */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8 max-w-3xl mx-auto">
-              {PLAYGROUND_MENU.map((menu) => {
-                const isActive = selectedPlaygroundItem === menu.key;
-                return (
-                  <button
-                    key={menu.key}
-                    onClick={() => setSelectedPlaygroundItem(menu.key)}
-                    className={`p-3.5 sm:p-4 rounded-2xl transition-all duration-200 cursor-pointer flex flex-col items-center justify-center gap-2 text-center border-2 ${
-                      isActive
-                        ? "bg-[#613F75] text-[#E5C3D1] border-[#613F75] shadow-xl scale-102 ring-4 ring-[#E5C3D1]"
-                        : "bg-white/80 hover:bg-white text-[#3D234A] border-[#613F75]/20 shadow-sm hover:shadow-md hover:-translate-y-0.5"
-                    }`}
-                  >
-                    <div
-                      className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-2xl transition-transform ${
-                        isActive ? "bg-white/20 text-white scale-110" : "bg-[#F7E7EE] text-[#613F75]"
-                      }`}
-                    >
-                      {menu.icon}
-                    </div>
-                    <div>
-                      <div className="font-extrabold text-sm sm:text-base">{menu.title}</div>
-                      <div
-                        className={`text-[11px] mt-0.5 ${
-                          isActive ? "text-[#E5C3D1]/80" : "text-[#5D3A6C]"
+          <section
+            className={`max-w-4xl mx-auto bg-[#F7E7EE] rounded-3xl border border-[#613F75]/20 text-center shadow-lg animate-in fade-in zoom-in-95 duration-300 overflow-hidden ${
+              selectedPlaygroundItem ? "py-3 px-2.5 sm:py-4 sm:px-5" : "py-6 px-3 sm:py-10 sm:px-6"
+            }`}
+          >
+            {selectedPlaygroundItem ? (
+              /* 게임을 선택해 플레이할 때는 상단 메뉴를 작고 슬림한 한 줄 탭으로 축소 */
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPlaygroundItem(null)}
+                  className="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#613F75] hover:opacity-80 cursor-pointer"
+                >
+                  <span>🎪</span>
+                  <span>COCO 놀이터</span>
+                </button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {PLAYGROUND_MENU.map((menu) => {
+                    const isActive = selectedPlaygroundItem === menu.key;
+                    return (
+                      <button
+                        key={menu.key}
+                        type="button"
+                        onClick={() => setSelectedPlaygroundItem(menu.key)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                          isActive
+                            ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+                            : "bg-white/85 text-[#613F75] hover:bg-white border border-[#613F75]/20"
                         }`}
                       >
-                        {menu.desc}
+                        <span>{menu.icon}</span>
+                        <span>{menu.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* 놀이터 초기 안내 헤더 */}
+                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#E5C3D1] text-[#613F75] text-2xl mb-3 shadow-inner">
+                  🎪
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#613F75] mb-1.5 tracking-tight">
+                  COCO 놀이터
+                </h2>
+                <p className="text-sm text-[#4E2B5C] max-w-lg mx-auto leading-relaxed mb-6">
+                  다양한 창작 활동과 즐길 거리를 경험해보세요. 원하는 메뉴를 선택해 주세요!
+                </p>
+
+                {/* 놀이터 내 메뉴 버튼 그룹 */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6 max-w-2xl mx-auto">
+                  {PLAYGROUND_MENU.map((menu) => (
+                    <button
+                      key={menu.key}
+                      onClick={() => setSelectedPlaygroundItem(menu.key)}
+                      className="p-4 rounded-2xl transition-all duration-200 cursor-pointer flex items-center sm:flex-col sm:justify-center gap-3 text-left sm:text-center border-2 bg-white/80 hover:bg-white text-[#3D234A] border-[#613F75]/20 shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                    >
+                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl bg-[#F7E7EE] text-[#613F75] shrink-0">
+                        {menu.icon}
                       </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                      <div>
+                        <div className="font-extrabold text-base">{menu.title}</div>
+                        <div className="text-[11px] mt-0.5 text-[#5D3A6C]">{menu.desc}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
 
             {/* 선택된 놀이터 콘텐츠 영역 */}
             {selectedPlaygroundItem === "coloring" && (
-              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
+              <div className="p-2.5 sm:p-4 bg-white/70 rounded-2xl sm:rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
                 <ColoringBook items={items} />
               </div>
             )}
 
             {selectedPlaygroundItem === "puzzle" && (
-              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
+              <div className="p-2.5 sm:p-4 bg-white/70 rounded-2xl sm:rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
                 <PuzzleGame items={items} />
               </div>
             )}
 
             {selectedPlaygroundItem === "mini-game" && (
-              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
+              <div className="p-2.5 sm:p-4 bg-white/70 rounded-2xl sm:rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
                 <MiniGames items={items} />
               </div>
             )}
 
-            {selectedPlaygroundItem === "omok" && (
-              <div className="p-3 sm:p-6 bg-white/70 rounded-3xl border border-[#613F75]/20 animate-in fade-in duration-300 text-left min-w-0">
-                <OmokGame />
-              </div>
-            )}
-
             {!selectedPlaygroundItem && (
-              <div className="p-8 border-2 border-dashed border-[#613F75]/30 rounded-2xl text-sm text-[#613F75]/80 font-medium">
+              <div className="p-6 border-2 border-dashed border-[#613F75]/30 rounded-2xl text-sm text-[#613F75]/80 font-medium">
                 위의 메뉴 버튼(🎨 컬러링북 등)을 눌러 원하는 놀이터 콘텐츠를 열어보세요.
               </div>
             )}
