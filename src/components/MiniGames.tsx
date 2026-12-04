@@ -1132,25 +1132,16 @@ export default function MiniGames({ items }: MiniGamesProps) {
               <div className="fixed inset-0 z-40 bg-[#140A20]/75 backdrop-blur-xs animate-in fade-in duration-300" />
               <FireworksOverlay zIndexClass="z-50" onRestart={initMinesweeper} />
               <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 pointer-events-none">
-                <div className="pointer-events-auto relative text-center p-6 sm:p-7 bg-white/92 backdrop-blur-xl rounded-3xl shadow-[0_24px_64px_rgba(16,6,28,0.5)] border border-white/80 ring-1 ring-[#613F75]/15 animate-in zoom-in-95 duration-300 max-w-[330px] sm:max-w-sm w-full">
-                  <div className="w-12 h-12 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-[#613F75] to-[#8E5FA8] text-[#F7E7EE] flex items-center justify-center shadow-lg shadow-[#613F75]/25">
+                <div className="pointer-events-auto relative text-center p-6 sm:p-7 bg-white/92 backdrop-blur-xl rounded-3xl shadow-[0_24px_64px_rgba(16,6,28,0.5)] border border-white/80 ring-1 ring-[#613F75]/15 animate-in zoom-in-95 duration-300 max-w-[330px] sm:max-w-sm w-full flex flex-col items-center">
+                  <div className="w-14 h-14 mx-auto mb-3.5 rounded-full bg-gradient-to-br from-[#613F75] to-[#4A2D5B] text-amber-300 flex items-center justify-center shadow-lg shadow-[#613F75]/30 ring-2 ring-amber-200/60">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="w-6 h-6"
+                      fill="currentColor"
+                      className="w-7 h-7 drop-shadow-xs"
                       aria-hidden="true"
                     >
-                      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-                      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-                      <path d="M4 22h16" />
-                      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-                      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-                      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                      <path d="M5 3a1 1 0 0 0-1 1v2a4 4 0 0 0 3.12 3.9A5.99 5.99 0 0 0 11 13.92V17H8a1 1 0 0 0-1 1v2h10v-2a1 1 0 0 0-1-1h-3v-3.08A5.99 5.99 0 0 0 16.88 9.9 4 4 0 0 0 20 6V4a1 1 0 0 0-1-1H5Zm1 2h1v3.08A2.001 2.001 0 0 1 6 6V5Zm12 0v1a2.001 2.001 0 0 1-1 1.73V5h1Z" />
                     </svg>
                   </div>
 
@@ -1165,7 +1156,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
                   </p>
 
                   {/* 수치 데이터: 걸린 시간, 클릭수, 효율도 */}
-                  <div className="grid grid-cols-3 gap-2 mb-6 text-center">
+                  <div className="w-full grid grid-cols-3 gap-2 mb-6 text-center">
                     <div className="bg-[#F7E7EE]/90 rounded-2xl py-3 px-2 border border-[#613F75]/10">
                       <div className="text-[11px] font-semibold text-[#613F75]/80 mb-0.5">
                         걸린 시간
