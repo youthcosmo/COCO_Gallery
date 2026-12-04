@@ -295,36 +295,37 @@ function chooseAiMove(
     const atk = evaluatePatternForStone(board, r, c, aiStone);
     const def = evaluatePatternForStone(board, r, c, oppStone);
 
-    // 즉각 승리 수는 최우선
-    if (atk.makesFive) {
+    // 즉각 5목 완성 수 (초급은 가끔 놓쳐서 더 쉽게 즐길 수 있도록 조정)
+    if (atk.makesFive && (difficulty !== "easy" || Math.random() < 0.6)) {
       return [r, c];
     }
 
     const centerDist = Math.abs(r - 7) + Math.abs(c - 7);
-    const centerBonus = Math.max(0, 14 - centerDist) * 18;
+    const centerBonus = Math.max(0, 14 - centerDist) * 15;
 
     let total = 0;
     if (difficulty === "easy") {
-      // 초급: 가볍고 편안하게 즐길 수 있는 친근한 난이도
-      const defFiveBonus = def.makesFive ? (Math.random() < 0.35 ? 120_000 : 0) : 0;
-      const noise = Math.random() * 18_000;
-      total = defFiveBonus + atk.score * 0.25 + def.score * 0.2 + centerBonus + noise;
+      // 초급: 매우 가볍고 편하게 이길 수 있는 입문용 난이도
+      const cappedAtk = Math.min(atk.score, 6_000) * 0.25;
+      const cappedDef = Math.min(def.score, 4_000) * 0.15;
+      const noise = Math.random() * 14_000;
+      total = cappedAtk + cappedDef + centerBonus + noise;
     } else if (difficulty === "medium") {
-      // 중급: 부담 없이 주고받는 적당한 긴장감의 난이도
-      const defFiveBonus = def.makesFive ? 2_000_000 : 0;
-      const openFourAtk = atk.openFourCount > 0 ? 400_000 : 0;
-      const openFourDef = def.openFourCount > 0 ? 150_000 : 0;
-      const noise = Math.random() * 8_000;
-      total = defFiveBonus + openFourAtk + openFourDef + atk.score * 0.65 + def.score * 0.55 + centerBonus + noise;
+      // 중급: 가끔 방어하면서 부담 없이 즐기는 편안한 난이도
+      const defFiveBonus = def.makesFive ? (Math.random() < 0.65 ? 180_000 : 12_000) : 0;
+      const cappedAtk = Math.min(atk.score, 45_000) * 0.55;
+      const cappedDef = Math.min(def.score, 40_000) * 0.45;
+      const noise = Math.random() * 10_000;
+      total = defFiveBonus + cappedAtk + cappedDef + centerBonus + noise;
     } else {
-      // 상급: 전략적인 공방을 즐기는 모드
-      if (def.makesFive) total += 50_000_000;
-      else if (atk.openFourCount > 0) total += 6_000_000;
-      else if (def.openFourCount > 0) total += 3_000_000;
+      // 상급: 적당한 공방을 주고받는 난이도
+      if (def.makesFive) total += 15_000_000;
+      else if (atk.openFourCount > 0) total += 2_000_000;
+      else if (def.openFourCount > 0) total += 900_000;
       else if (atk.fourThreatCount >= 2 || (atk.fourThreatCount >= 1 && atk.openThreeCount >= 1)) {
-        total += 1_500_000;
+        total += 400_000;
       }
-      total += atk.score + def.score * 0.95 + centerBonus + Math.random() * 1_500;
+      total += atk.score * 0.75 + def.score * 0.7 + centerBonus + Math.random() * 3_500;
     }
 
     scored.push({ r, c, total });
@@ -332,11 +333,16 @@ function chooseAiMove(
 
   scored.sort((a, b) => b.total - a.total);
   if (difficulty === "easy") {
-    const pool = Math.min(4, scored.length);
+    const pool = Math.min(7, scored.length);
     const picked = scored[Math.floor(Math.random() * pool)];
     return [picked.r, picked.c];
   }
-  if (difficulty === "medium" && scored[0].total < 1_000_000) {
+  if (difficulty === "medium") {
+    const pool = Math.min(3, scored.length);
+    const picked = scored[Math.floor(Math.random() * pool)];
+    return [picked.r, picked.c];
+  }
+  if (scored[0].total < 1_000_000) {
     const pool = Math.min(2, scored.length);
     const picked = scored[Math.floor(Math.random() * pool)];
     return [picked.r, picked.c];

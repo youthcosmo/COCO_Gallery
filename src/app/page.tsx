@@ -101,9 +101,9 @@ const PLAYGROUND_MENU = [
 ] as const;
 
 const getMainMenuBtnClass = (isActive: boolean) =>
-  `px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-md transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 active:bg-[#D8BEE6] active:text-[#3D234A] ${
+  `px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap cursor-pointer flex items-center justify-center gap-1.5 active:bg-[#F3DEE7] active:text-[#613F75] ${
     isActive
-      ? "bg-[#D8BEE6] text-[#3D234A] ring-2 ring-[#613F75]/60 shadow-inner"
+      ? "bg-[#F3DEE7] text-[#613F75]"
       : "bg-[#613F75] text-[#E5C3D1] hover:bg-[#7A5491]"
   }`;
 
