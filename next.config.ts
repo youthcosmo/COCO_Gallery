@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  outputFileTracingIncludes: {
+    "/api/music": ["./COCO Gallery - 음악 카페/**/*"],
+    "/api/music/*": ["./COCO Gallery - 음악 카페/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

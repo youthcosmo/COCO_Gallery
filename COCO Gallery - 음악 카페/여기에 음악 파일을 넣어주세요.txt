@@ -1,0 +1,9 @@
+이 폴더(D:\COCO_Gallery\COCO Gallery - 음악 카페)에 음악 파일(.mp3, .wav, .m4a, .ogg, .flac, .aac)을 넣으시면
+웹사이트의 [🎵 음악카페] 플레이리스트에 자동으로 추가되어 재생할 수 있습니다.
+
+* 파일 이름 예:
+  01. 비 오는 날의 산책 - COCO.mp3
+  02. 따뜻한 커피 한 잔.mp3
+
+* 실제 배포 사이트(https://gallery.luckycoco.xyz/)에도 반영하시려면,
+  음악 파일을 넣은 뒤 Git에 함께 커밋하고 푸시(git add / commit / push)해 주세요.

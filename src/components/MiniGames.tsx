@@ -693,11 +693,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
       <div className="bg-[#F7E7EE] p-2 sm:p-2.5 rounded-2xl border border-[#613F75]/20 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <button
           onClick={() => setActiveGame("memory")}
-          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-            activeGame === "memory"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
-              : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
-          }`}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${activeGame === "memory"
+            ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+            : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+            }`}
         >
           <span>🃏</span>
           <span>카드 짝맞추기</span>
@@ -705,11 +704,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
         <button
           onClick={() => setActiveGame("difference")}
-          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-            activeGame === "difference"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
-              : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
-          }`}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${activeGame === "difference"
+            ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+            : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+            }`}
         >
           <span>🔍</span>
           <span>틀린그림찾기</span>
@@ -717,11 +715,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
         <button
           onClick={() => setActiveGame("quiz")}
-          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-            activeGame === "quiz"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
-              : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
-          }`}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${activeGame === "quiz"
+            ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+            : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+            }`}
         >
           <span>💡</span>
           <span>퀴즈 맞추기</span>
@@ -729,11 +726,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
         <button
           onClick={() => setActiveGame("minesweeper")}
-          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-            activeGame === "minesweeper"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
-              : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
-          }`}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${activeGame === "minesweeper"
+            ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+            : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+            }`}
         >
           <span>💣</span>
           <span>지뢰찾기</span>
@@ -741,11 +737,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
         <button
           onClick={() => setActiveGame("omok")}
-          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-            activeGame === "omok"
-              ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
-              : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
-          }`}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${activeGame === "omok"
+            ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+            : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+            }`}
         >
           <span>⚫</span>
           <span>오목 게임</span>
@@ -794,13 +789,12 @@ export default function MiniGames({ items }: MiniGamesProps) {
                   key={card.cardId}
                   onClick={() => handleCardClick(card.cardId)}
                   disabled={card.isMatched}
-                  className={`aspect-square relative rounded-2xl overflow-hidden transition-all duration-300 transform cursor-pointer shadow-md ${
-                    card.isMatched
-                      ? "ring-4 ring-emerald-400 opacity-90 scale-95"
-                      : isShow
+                  className={`aspect-square relative rounded-2xl overflow-hidden transition-all duration-300 transform cursor-pointer shadow-md ${card.isMatched
+                    ? "ring-4 ring-emerald-400 opacity-90 scale-95"
+                    : isShow
                       ? "ring-4 ring-[#613F75] scale-102"
                       : "hover:scale-105 active:scale-95 bg-[#613F75]"
-                  }`}
+                    }`}
                 >
                   {isShow ? (
                     <div className="relative w-full h-full bg-white/95 animate-in flip-in-y duration-300">
@@ -859,11 +853,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
                       setSelectedDiffPhoto(item);
                       setFoundDiffs([]);
                     }}
-                    className={`relative shrink-0 w-24 h-24 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-[#613F75] ring-2 ring-[#613F75] scale-105 shadow-md"
-                        : "border-transparent opacity-70 hover:opacity-100"
-                    }`}
+                    className={`relative shrink-0 w-24 h-24 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${isSelected
+                      ? "border-[#613F75] ring-2 ring-[#613F75] scale-105 shadow-md"
+                      : "border-transparent opacity-70 hover:opacity-100"
+                      }`}
                   >
                     <Image
                       src={item.imageUrl}
@@ -979,11 +972,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
               return (
                 <div
                   key={diff.id}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                    isFound
-                      ? "bg-emerald-100 text-emerald-900 border border-emerald-400"
-                      : "bg-[#F3DEE7] text-[#613F75]/60 border border-[#613F75]/20"
-                  }`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${isFound
+                    ? "bg-emerald-100 text-emerald-900 border border-emerald-400"
+                    : "bg-[#F3DEE7] text-[#613F75]/60 border border-[#613F75]/20"
+                    }`}
                 >
                   <span>{isFound ? "✓" : "？"}</span>
                   <span>{isFound ? diff.label : "비밀의 다른 곳"}</span>
@@ -1074,11 +1066,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
                   {/* 정답 해설 및 [다음 문제] 진행 버튼 */}
                   {isAnswerConfirmed && (
                     <div className="pt-2 space-y-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                      <div className={`p-3.5 rounded-2xl text-xs sm:text-sm font-medium ${
-                        selectedOption === currentRoundQuestions[quizIndex].answer
-                          ? "bg-emerald-100 text-emerald-950 border border-emerald-300"
-                          : "bg-rose-100 text-rose-950 border border-rose-300"
-                      }`}>
+                      <div className={`p-3.5 rounded-2xl text-xs sm:text-sm font-medium ${selectedOption === currentRoundQuestions[quizIndex].answer
+                        ? "bg-emerald-100 text-emerald-950 border border-emerald-300"
+                        : "bg-rose-100 text-rose-950 border border-rose-300"
+                        }`}>
                         <p className="font-extrabold mb-1">
                           {selectedOption === currentRoundQuestions[quizIndex].answer
                             ? "🎉 정답입니다!"
@@ -1133,15 +1124,182 @@ export default function MiniGames({ items }: MiniGamesProps) {
               <FireworksOverlay zIndexClass="z-50" onRestart={initMinesweeper} />
               <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 pointer-events-none">
                 <div className="pointer-events-auto relative text-center p-6 sm:p-7 bg-white/92 backdrop-blur-xl rounded-3xl shadow-[0_24px_64px_rgba(16,6,28,0.5)] border border-white/80 ring-1 ring-[#613F75]/15 animate-in zoom-in-95 duration-300 max-w-[330px] sm:max-w-sm w-full flex flex-col items-center">
-                  <div className="w-14 h-14 mx-auto mb-3.5 rounded-full bg-gradient-to-br from-[#613F75] to-[#4A2D5B] text-amber-300 flex items-center justify-center shadow-lg shadow-[#613F75]/30 ring-2 ring-amber-200/60">
+                  {/* 실물 느낌의 입체 3D 골드 트로피 & 반짝임 효과 */}
+                  <div
+                    className="relative mx-auto mb-3 w-20 h-20 flex items-center justify-center select-none"
+                    aria-hidden="true"
+                  >
+                    {/* 은은한 황금빛 후광 */}
+                    <div className="absolute inset-2 rounded-full bg-amber-300/35 blur-md" />
+
+                    {/* 반짝이는 스파클 별빛 */}
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="absolute top-1 left-2 w-4 h-4 text-amber-300 animate-pulse drop-shadow-[0_0_6px_rgba(253,224,71,0.9)]"
+                      fill="currentColor"
+                    >
+                      <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5Z" />
+                    </svg>
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="absolute top-3 right-1.5 w-3.5 h-3.5 text-yellow-200 animate-pulse drop-shadow-[0_0_6px_rgba(255,255,255,0.95)]"
+                      style={{ animationDelay: "350ms" }}
+                      fill="currentColor"
+                    >
+                      <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5Z" />
+                    </svg>
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="absolute bottom-4 left-1.5 w-3 h-3 text-amber-200 animate-pulse drop-shadow-[0_0_5px_rgba(253,224,71,0.9)]"
+                      style={{ animationDelay: "700ms" }}
+                      fill="currentColor"
+                    >
+                      <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5Z" />
+                    </svg>
+
+                    {/* 3D 메탈릭 골드 트로피 */}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      className="w-7 h-7 drop-shadow-xs"
-                      aria-hidden="true"
+                      viewBox="0 0 120 120"
+                      className="relative w-18 h-18 drop-shadow-[0_8px_16px_rgba(146,64,14,0.35)]"
                     >
-                      <path d="M5 3a1 1 0 0 0-1 1v2a4 4 0 0 0 3.12 3.9A5.99 5.99 0 0 0 11 13.92V17H8a1 1 0 0 0-1 1v2h10v-2a1 1 0 0 0-1-1h-3v-3.08A5.99 5.99 0 0 0 16.88 9.9 4 4 0 0 0 20 6V4a1 1 0 0 0-1-1H5Zm1 2h1v3.08A2.001 2.001 0 0 1 6 6V5Zm12 0v1a2.001 2.001 0 0 1-1 1.73V5h1Z" />
+                      <defs>
+                        <linearGradient id="trophyCupMetal" x1="15%" y1="0%" x2="85%" y2="100%">
+                          <stop offset="0%" stopColor="#FFFDF0" />
+                          <stop offset="18%" stopColor="#FDE047" />
+                          <stop offset="45%" stopColor="#EAB308" />
+                          <stop offset="72%" stopColor="#B45309" />
+                          <stop offset="90%" stopColor="#FACC15" />
+                          <stop offset="100%" stopColor="#78350F" />
+                        </linearGradient>
+                        <linearGradient id="trophySpecularSheen" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+                          <stop offset="45%" stopColor="#FEF08A" stopOpacity="0.25" />
+                          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                        </linearGradient>
+                        <linearGradient id="trophyInterior" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="#78350F" />
+                          <stop offset="60%" stopColor="#B45309" />
+                          <stop offset="100%" stopColor="#F59E0B" />
+                        </linearGradient>
+                        <linearGradient id="trophyHandleLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#FEF08A" />
+                          <stop offset="45%" stopColor="#D97706" />
+                          <stop offset="100%" stopColor="#78350F" />
+                        </linearGradient>
+                        <linearGradient id="trophyHandleRight" x1="100%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="#FFFBEB" />
+                          <stop offset="50%" stopColor="#EAB308" />
+                          <stop offset="100%" stopColor="#92400E" />
+                        </linearGradient>
+                        <linearGradient id="trophyStemMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#92400E" />
+                          <stop offset="30%" stopColor="#FEF08A" />
+                          <stop offset="60%" stopColor="#D97706" />
+                          <stop offset="100%" stopColor="#78350F" />
+                        </linearGradient>
+                        <linearGradient id="trophyWoodBase" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="#5C2D16" />
+                          <stop offset="50%" stopColor="#3B1A0B" />
+                          <stop offset="100%" stopColor="#1F0C04" />
+                        </linearGradient>
+                        <linearGradient id="trophyPlaque" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#D97706" />
+                          <stop offset="35%" stopColor="#FEF9C3" />
+                          <stop offset="70%" stopColor="#FACC15" />
+                          <stop offset="100%" stopColor="#B45309" />
+                        </linearGradient>
+                      </defs>
+
+                      {/* 좌우 입체 손잡이 */}
+                      <path
+                        d="M32 28 C14 28, 12 52, 26 60 C31 63, 36 62, 39 59"
+                        fill="none"
+                        stroke="url(#trophyHandleLeft)"
+                        strokeWidth="6.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M31 30 C18 30, 17 48, 27 56"
+                        fill="none"
+                        stroke="#FFFBEB"
+                        strokeOpacity="0.65"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M88 28 C106 28, 108 52, 94 60 C89 63, 84 62, 81 59"
+                        fill="none"
+                        stroke="url(#trophyHandleRight)"
+                        strokeWidth="6.5"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M89 30 C102 30, 103 48, 93 56"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        strokeOpacity="0.7"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+
+                      {/* 컵 받침 기둥 (Stem) */}
+                      <rect x="53" y="69" width="14" height="15" rx="3" fill="url(#trophyStemMetal)" />
+                      <ellipse cx="60" cy="73" rx="11" ry="3.5" fill="url(#trophyStemMetal)" />
+                      <ellipse cx="60" cy="72.3" rx="9" ry="1.8" fill="#FEF9C3" fillOpacity="0.7" />
+                      <path
+                        d="M44 85 C46 80, 74 80, 76 85 L79 90 L41 90 Z"
+                        fill="url(#trophyStemMetal)"
+                      />
+
+                      {/* 하단 우드/마호가니 받침대 */}
+                      <path
+                        d="M35 90 L85 90 L89 107 C89 109, 87 110, 85 110 L35 110 C33 110, 31 109, 31 107 Z"
+                        fill="url(#trophyWoodBase)"
+                      />
+                      <line x1="36" y1="91" x2="84" y2="91" stroke="#A16242" strokeOpacity="0.55" strokeWidth="1.2" />
+                      {/* 금색 명판 */}
+                      <rect x="44" y="95" width="32" height="9" rx="1.8" fill="url(#trophyPlaque)" />
+                      <line x1="48" y1="99.5" x2="72" y2="99.5" stroke="#78350F" strokeOpacity="0.45" strokeWidth="1.3" strokeLinecap="round" />
+
+                      {/* 메인 3D 컵 본체 */}
+                      <path
+                        d="M32 22 L88 22 C88 53, 78 71, 60 72 C42 71, 32 53, 32 22 Z"
+                        fill="url(#trophyCupMetal)"
+                      />
+                      {/* 컵 안쪽 오목한 그림자 & 상단 황금 테두리 */}
+                      <ellipse cx="60" cy="22" rx="28" ry="6.2" fill="url(#trophyInterior)" stroke="#FEF08A" strokeWidth="2.4" />
+                      <ellipse cx="60" cy="22" rx="26.5" ry="4.8" fill="none" stroke="#FFFBEB" strokeOpacity="0.65" strokeWidth="1" />
+
+                      {/* 컵 표면 왼쪽 광택 하이라이트 (스페큘러 반사광) */}
+                      <path
+                        d="M38 28 C38 47, 43 60, 51 66 L55 66 C48 59, 44 46, 44 28 Z"
+                        fill="url(#trophySpecularSheen)"
+                      />
+                      <path
+                        d="M47 29 C47 44, 49 55, 54 63"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        strokeOpacity="0.55"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                      />
+
+                      {/* 중앙 별 양각 장식 */}
+                      <path
+                        d="M60 36 L62.9 42.1 L69.6 43 L64.7 47.6 L65.9 54.2 L60 51 L54.1 54.2 L55.3 47.6 L50.4 43 L57.1 42.1 Z"
+                        fill="#FFFBEB"
+                        fillOpacity="0.88"
+                        stroke="#B45309"
+                        strokeWidth="1"
+                        strokeLinejoin="round"
+                      />
+
+                      {/* 글리터 십자 광채 (컵 테두리 위 반짝임) */}
+                      <path
+                        d="M78 24 L79.5 29 L84.5 30.5 L79.5 32 L78 37 L76.5 32 L71.5 30.5 L76.5 29 Z"
+                        fill="#FFFFFF"
+                      />
                     </svg>
                   </div>
 
@@ -1204,11 +1362,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
                   <button
                     key={level}
                     onClick={() => handleDifficultyChange(level)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                      isCur
-                        ? "bg-[#613F75] text-[#E5C3D1] shadow-md scale-105"
-                        : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
-                    }`}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isCur
+                      ? "bg-[#613F75] text-[#E5C3D1] shadow-md scale-105"
+                      : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+                      }`}
                   >
                     {level === "easy" && "🌱 초급 (6x6 · 4개)"}
                     {level === "medium" && "⚡ 중급 (8x8 · 8개)"}
@@ -1244,11 +1401,10 @@ export default function MiniGames({ items }: MiniGamesProps) {
           <div className="flex items-center justify-end gap-2 px-2">
             <button
               onClick={() => setFlagModeMobile(!flagModeMobile)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                flagModeMobile
-                  ? "bg-rose-500 text-white shadow-md ring-2 ring-rose-300"
-                  : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
-              }`}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${flagModeMobile
+                ? "bg-rose-500 text-white shadow-md ring-2 ring-rose-300"
+                : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+                }`}
             >
               <span>{flagModeMobile ? "🚩 깃발 꽂기 모드 ON" : "👆 일반 열기 모드"}</span>
               <span className="text-[10px] opacity-75">(터치 기기용)</span>
