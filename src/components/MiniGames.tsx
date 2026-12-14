@@ -5,12 +5,13 @@ import Image from "next/image";
 import { GalleryItem } from "@/types/gallery";
 import FireworksOverlay from "@/components/FireworksOverlay";
 import OmokGame from "@/components/OmokGame";
+import BrickBreaker from "@/components/BrickBreaker";
 
 interface MiniGamesProps {
   items: GalleryItem[];
 }
 
-type MiniGameTab = "memory" | "difference" | "quiz" | "minesweeper" | "omok";
+type MiniGameTab = "memory" | "difference" | "quiz" | "minesweeper" | "omok" | "brick";
 
 // ==========================================
 // 2. 틀린그림찾기: 갤러리 6개 작품별 차이점 데이터 정의
@@ -689,7 +690,7 @@ export default function MiniGames({ items }: MiniGamesProps) {
 
   return (
     <div className="space-y-4">
-      {/* 미니게임 5대 코너 탭 전환 버튼 */}
+      {/* 미니게임 6대 코너 탭 전환 버튼 */}
       <div className="bg-[#F7E7EE] p-2 sm:p-2.5 rounded-2xl border border-[#613F75]/20 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <button
           onClick={() => setActiveGame("memory")}
@@ -744,6 +745,17 @@ export default function MiniGames({ items }: MiniGamesProps) {
         >
           <span>⚫</span>
           <span>오목 게임</span>
+        </button>
+
+        <button
+          onClick={() => setActiveGame("brick")}
+          className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${activeGame === "brick"
+            ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+            : "bg-[#E5C3D1] text-[#613F75] hover:bg-[#d8abc0]"
+            }`}
+        >
+          <span>🧱</span>
+          <span>벽돌깨기</span>
         </button>
       </div>
 
@@ -1468,6 +1480,11 @@ export default function MiniGames({ items }: MiniGamesProps) {
       {/* 5. 오목 게임 (AI 대결 / 2인 대전) */}
       {/* ======================================================== */}
       {activeGame === "omok" && <OmokGame />}
+
+      {/* ======================================================== */}
+      {/* 6. 벽돌깨기 게임 (4스테이지 · 아이템 캡슐) */}
+      {/* ======================================================== */}
+      {activeGame === "brick" && <BrickBreaker />}
     </div>
   );
 }

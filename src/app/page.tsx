@@ -101,7 +101,7 @@ const CATEGORY_LABEL_MAP: Record<string, string> = {
 const PLAYGROUND_MENU = [
   { key: "coloring", icon: "🎨", title: "컬러링북", desc: "만화 라인 도안 색칠하기" },
   { key: "puzzle", icon: "🧩", title: "퍼즐 맞추기", desc: "직소 · 12사각 · 슬라이딩" },
-  { key: "mini-game", icon: "🕹️", title: "미니 게임", desc: "카드짝 · 틀린그림 · 퀴즈 · 지뢰 · 오목" },
+  { key: "mini-game", icon: "🕹️", title: "미니 게임", desc: "카드짝 · 틀린그림 · 퀴즈 · 지뢰 · 오목 · 벽돌깨기" },
 ] as const;
 
 const getMainMenuBtnClass = (isActive: boolean) =>
