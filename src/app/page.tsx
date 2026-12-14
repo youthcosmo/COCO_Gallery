@@ -10,6 +10,7 @@ import MiniGames from "@/components/MiniGames";
 import ContactSection from "@/components/ContactSection";
 import FreeBoard from "@/components/FreeBoard";
 import MusicCafe from "@/components/MusicCafe";
+import PhotoArchive from "@/components/PhotoArchive";
 
 type SubExhibitionType = "All" | "무한상상 AI아트전" | "AI로 그리는 우리 동네 이야기";
 
@@ -85,6 +86,7 @@ const GALLERY_SUB_TABS = [
 ] as const;
 
 const GALLERY_PHOTO_MODES = new Set(["All", "Nature", "Architecture", "Street", "Portrait"]);
+const NON_GALLERY_MODES = new Set(["Playground", "Board", "MusicCafe", "PhotoArchive"]);
 
 const CATEGORY_LABEL_MAP: Record<string, string> = {
   All: "전체",
@@ -189,9 +191,7 @@ export default function Home() {
       }
     } else if (
       selectedCategory !== "All" &&
-      selectedCategory !== "Playground" &&
-      selectedCategory !== "Board" &&
-      selectedCategory !== "MusicCafe"
+      !NON_GALLERY_MODES.has(selectedCategory)
     ) {
       matchesCategory =
         item.category === selectedCategory ||
@@ -203,12 +203,7 @@ export default function Home() {
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
-    if (
-      value.trim() &&
-      (selectedCategory === "Playground" ||
-        selectedCategory === "Board" ||
-        selectedCategory === "MusicCafe")
-    ) {
+    if (value.trim() && NON_GALLERY_MODES.has(selectedCategory)) {
       setSelectedCategory("All");
     }
   };
@@ -220,12 +215,7 @@ export default function Home() {
       setSelectedSubExhibition("All");
       return;
     }
-    if (
-      selectedCategory === "Playground" ||
-      selectedCategory === "Board" ||
-      selectedCategory === "MusicCafe" ||
-      filteredItems.length === 0
-    ) {
+    if (NON_GALLERY_MODES.has(selectedCategory) || filteredItems.length === 0) {
       setSelectedCategory("All");
       setSelectedSubExhibition("All");
     }
@@ -309,7 +299,7 @@ export default function Home() {
             </form>
           </div>
 
-          {/* 2줄: 검색창 아래 주요 보라색 버튼 (전체 · 전시회 · 음악카페 · 놀이터 · 자유게시판) */}
+          {/* 2줄: 검색창 아래 주요 보라색 버튼 (전체 · 전시회 · 사진 보관소 · 음악카페 · 놀이터 · 자유게시판) */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 pt-1">
             {/* 1. 전체 버튼 */}
             <button
@@ -404,7 +394,22 @@ export default function Home() {
               )}
             </div>
 
-            {/* 3. 음악카페 버튼 */}
+            {/* 3. 사진 보관소 버튼 */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("PhotoArchive");
+                setSelectedSubExhibition("All");
+                setSelectedPlaygroundItem(null);
+                setIsExhibitionDropdownOpen(false);
+              }}
+              className={getMainMenuBtnClass(selectedCategory === "PhotoArchive")}
+            >
+              <span>📷</span>
+              <span>사진 보관소</span>
+            </button>
+
+            {/* 4. 음악카페 버튼 */}
             <button
               type="button"
               onClick={() => {
@@ -419,7 +424,7 @@ export default function Home() {
               <span>음악카페</span>
             </button>
 
-            {/* 4. 놀이터 버튼 */}
+            {/* 5. 놀이터 버튼 */}
             <button
               type="button"
               onClick={() => {
@@ -433,7 +438,7 @@ export default function Home() {
               <span>놀이터</span>
             </button>
 
-            {/* 5. 자유게시판 버튼 */}
+            {/* 6. 자유게시판 버튼 */}
             <button
               type="button"
               onClick={() => {
@@ -449,7 +454,7 @@ export default function Home() {
             </button>
           </div>
 
-          {/* 3줄: 전체(갤러리 사진 감상) 모드일 때만 세부 사진 카테고리 표시 (놀이터·음악카페·자유게시판에서는 숨김) */}
+          {/* 3줄: 전체(갤러리 사진 감상) 모드일 때만 세부 사진 카테고리 표시 (전시회·사진 보관소·놀이터·음악카페·자유게시판에서는 숨김) */}
           {isGalleryPhotoView && (
             <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
               {GALLERY_SUB_TABS.map((tab) => {
@@ -557,12 +562,9 @@ export default function Home() {
           )}
         </header>
 
-        {/* 검색 결과 안내 배너 (놀이터·음악카페·자유게시판이 아닐 때 검색어가 있으면 표시) */}
+        {/* 검색 결과 안내 배너 (갤러리 작품 검색 중일 때만 표시) */}
         <div ref={resultsRef}>
-          {selectedCategory !== "Playground" &&
-            selectedCategory !== "Board" &&
-            selectedCategory !== "MusicCafe" &&
-            searchQuery.trim() !== "" && (
+          {!NON_GALLERY_MODES.has(selectedCategory) && searchQuery.trim() !== "" && (
             <div className="max-w-6xl mx-auto mb-6 px-4 py-3 rounded-2xl bg-[#F7E7EE] border border-[#613F75]/20 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-[#613F75] shadow-xs">
               <div className="font-bold">
                 🔍 &ldquo;{searchQuery.trim()}&rdquo; 검색 결과:{" "}
@@ -591,8 +593,10 @@ export default function Home() {
           )}
         </div>
 
-        {/* 음악카페 / 자유게시판 / 놀이터 / 갤러리 본문 */}
-        {selectedCategory === "MusicCafe" ? (
+        {/* 사진 보관소 / 음악카페 / 자유게시판 / 놀이터 / 갤러리 본문 */}
+        {selectedCategory === "PhotoArchive" ? (
+          <PhotoArchive />
+        ) : selectedCategory === "MusicCafe" ? (
           <MusicCafe />
         ) : selectedCategory === "Board" ? (
           <FreeBoard />

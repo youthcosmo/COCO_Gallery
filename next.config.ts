@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/music": ["./COCO Gallery - 음악 카페/**/*"],
     "/api/music/*": ["./COCO Gallery - 음악 카페/**/*"],
+    "/api/photos": ["./COCO Gallery - 사진 보관소/**/*"],
+    "/api/photos/**": ["./COCO Gallery - 사진 보관소/**/*"],
   },
   turbopack: {
     rules: {
