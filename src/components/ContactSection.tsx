@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 
 function EnvelopeIcon({ className = "w-5 h-5" }: { className?: string }) {
   return (
@@ -18,6 +19,71 @@ function EnvelopeIcon({ className = "w-5 h-5" }: { className?: string }) {
       <rect x="2" y="4" width="20" height="16" rx="3" />
       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
     </svg>
+  );
+}
+
+interface AdBannerConfig {
+  id: string;
+  href: string;
+  src: string;
+  alt: string;
+  ariaLabel: string;
+  width: number;
+  height: number;
+}
+
+const LEFT_AD_BANNER: AdBannerConfig = {
+  id: "banner-1",
+  href: "https://www.instagram.com/p/Dg-_s7KE_kA/?fqnt=Ymp2M284dHB0cDNu",
+  src: "/banner/banner-logo-1.png",
+  alt: "keytome.things 광고 배너",
+  ariaLabel: "광고 배너 1 keytome.things 인스타그램 열기",
+  width: 4964,
+  height: 1974,
+};
+
+const RIGHT_AD_BANNER: AdBannerConfig = {
+  id: "banner-2",
+  href: "https://product.kyobobook.co.kr/detail/S000221075852",
+  src: "/banner/banner-logo-2.png",
+  alt: "시간을 줍는 소녀 도서 광고 배너",
+  ariaLabel: "광고 배너 2 시간을 줍는 소녀 교보문고 페이지 열기",
+  width: 1222,
+  height: 486,
+};
+
+/** Renders a symmetric footer ad banner card with an unobtrusive AD caption below it. */
+function AdBannerCard({
+  banner,
+  align,
+}: {
+  banner: AdBannerConfig;
+  align: "end" | "start";
+}) {
+  return (
+    <div className={`flex justify-center ${align === "end" ? "sm:justify-end" : "sm:justify-start"}`}>
+      <div className="relative flex flex-col items-center">
+        <a
+          href={banner.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={banner.ariaLabel}
+          className="bg-white rounded-2xl px-4 py-2 sm:px-5 sm:py-2 shadow-md hover:shadow-lg hover:-translate-y-0.5 border border-[#613F75]/15 hover:border-[#613F75]/35 transition-all flex items-center justify-center shrink-0"
+        >
+          <Image
+            src={banner.src}
+            alt={banner.alt}
+            width={banner.width}
+            height={banner.height}
+            sizes="160px"
+            className="w-[128px] sm:w-[140px] h-auto block object-contain"
+          />
+        </a>
+        <span className="mt-1 sm:mt-0 sm:absolute sm:top-full sm:left-1/2 sm:-translate-x-1/2 sm:pt-1.5 text-[10px] font-bold tracking-[0.2em] uppercase text-[#613F75]/65 select-none">
+          AD
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -97,17 +163,26 @@ export default function ContactSection() {
     <>
       <section
         id="contact"
-        aria-label="연락하기"
-        className="px-4 sm:px-8 max-w-2xl mx-auto w-full mt-14 flex justify-center"
+        aria-label="광고 배너 및 연락하기"
+        className="px-4 sm:px-8 max-w-4xl mx-auto w-full mt-14 flex flex-col items-center gap-5 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-6"
       >
-        <button
-          type="button"
-          onClick={openModal}
-          className="px-7 py-3 rounded-full bg-[#613F75] text-[#E5C3D1] text-sm sm:text-base font-bold hover:opacity-90 shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center gap-2"
-        >
-          <EnvelopeIcon className="w-5 h-5 shrink-0" />
-          <span>연락하기</span>
-        </button>
+        {/* 왼쪽 광고 배너 1 (keytome.things) */}
+        <AdBannerCard banner={LEFT_AD_BANNER} align="end" />
+
+        {/* 가운데 연락하기 버튼 */}
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={openModal}
+            className="px-7 py-3 rounded-full bg-[#613F75] text-[#E5C3D1] text-sm sm:text-base font-bold hover:opacity-90 shadow-lg hover:shadow-xl transition-all cursor-pointer flex items-center gap-2 shrink-0"
+          >
+            <EnvelopeIcon className="w-5 h-5 shrink-0" />
+            <span>연락하기</span>
+          </button>
+        </div>
+
+        {/* 오른쪽 광고 배너 2 (시간을 줍는 소녀) */}
+        <AdBannerCard banner={RIGHT_AD_BANNER} align="start" />
       </section>
 
       {isOpen && (
