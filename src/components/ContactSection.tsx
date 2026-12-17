@@ -164,7 +164,7 @@ export default function ContactSection() {
       <section
         id="contact"
         aria-label="광고 배너 및 연락하기"
-        className="px-4 sm:px-8 max-w-4xl mx-auto w-full mt-14 flex flex-col items-center gap-5 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-6"
+        className="px-4 sm:px-8 max-w-5xl mx-auto w-full mt-16 sm:mt-20 pb-2 flex flex-col items-center gap-6 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-8 md:gap-14 lg:gap-24"
       >
         {/* 왼쪽 광고 배너 1 (keytome.things) */}
         <AdBannerCard banner={LEFT_AD_BANNER} align="end" />

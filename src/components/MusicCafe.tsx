@@ -10,6 +10,20 @@ interface MusicTrack {
   url: string;
 }
 
+interface YoutubeTrack {
+  id: string;
+  videoId: string;
+  title: string;
+  artist?: string;
+  watchUrl: string;
+  embedUrl: string;
+}
+
+interface MusicApiPayload {
+  tracks?: MusicTrack[];
+  youtubeTracks?: YoutubeTrack[];
+}
+
 type RepeatMode = "all" | "one" | "off";
 type AmbientPreset = "lofi" | "rain" | null;
 
@@ -28,6 +42,9 @@ function formatFileSize(bytes?: number): string {
 
 export default function MusicCafe() {
   const [tracks, setTracks] = useState<MusicTrack[]>([]);
+  const [youtubeTracks, setYoutubeTracks] = useState<YoutubeTrack[]>([]);
+  const [activeYoutubeId, setActiveYoutubeId] = useState<string | null>(null);
+  const [shouldAutoplayYoutube, setShouldAutoplayYoutube] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -46,28 +63,54 @@ export default function MusicCafe() {
   const ambientTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const ambientGainRef = useRef<GainNode | null>(null);
 
-  const loadPlaylist = useCallback(async () => {
-    setIsLoading(true);
+  const fetchPlaylistPayload = useCallback(async (): Promise<MusicApiPayload | null> => {
     try {
       const res = await fetch("/api/music", { cache: "no-store" });
-      if (!res.ok) return;
-      const data: { tracks?: MusicTrack[] } = await res.json();
-      if (Array.isArray(data.tracks)) {
-        setTracks(data.tracks);
-        setCurrentIndex((prev) =>
-          data.tracks && data.tracks.length > 0 ? Math.min(prev, data.tracks.length - 1) : 0
-        );
-      }
+      if (!res.ok) return null;
+      return (await res.json()) as MusicApiPayload;
     } catch {
-      // Ignore fetch errors
-    } finally {
-      setIsLoading(false);
+      return null;
     }
   }, []);
 
+  const applyPlaylistPayload = useCallback((data: MusicApiPayload | null) => {
+    if (!data) return;
+    if (Array.isArray(data.tracks)) {
+      setTracks(data.tracks);
+      setCurrentIndex((prev) =>
+        data.tracks && data.tracks.length > 0 ? Math.min(prev, data.tracks.length - 1) : 0
+      );
+    }
+    if (Array.isArray(data.youtubeTracks)) {
+      const nextYoutubeTracks = data.youtubeTracks;
+      setYoutubeTracks(nextYoutubeTracks);
+      setActiveYoutubeId((prev) => {
+        if (prev && nextYoutubeTracks.some((item) => item.id === prev)) {
+          return prev;
+        }
+        return nextYoutubeTracks[0]?.id ?? null;
+      });
+    }
+  }, []);
+
+  const loadPlaylist = useCallback(async () => {
+    setIsLoading(true);
+    const data = await fetchPlaylistPayload();
+    applyPlaylistPayload(data);
+    setIsLoading(false);
+  }, [fetchPlaylistPayload, applyPlaylistPayload]);
+
   useEffect(() => {
-    loadPlaylist();
-  }, [loadPlaylist]);
+    let cancelled = false;
+    fetchPlaylistPayload().then((data) => {
+      if (cancelled) return;
+      applyPlaylistPayload(data);
+      setIsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchPlaylistPayload, applyPlaylistPayload]);
 
   const stopAmbient = useCallback(() => {
     if (ambientTimerRef.current) {
@@ -266,6 +309,20 @@ export default function MusicCafe() {
     setRepeatMode((prev) => (prev === "all" ? "one" : prev === "one" ? "off" : "all"));
   };
 
+  const activeYoutube =
+    youtubeTracks.find((item) => item.id === activeYoutubeId) ?? youtubeTracks[0] ?? null;
+
+  const selectYoutubeTrack = (track: YoutubeTrack) => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    }
+    stopAmbient();
+    setAmbientPreset(null);
+    setActiveYoutubeId(track.id);
+    setShouldAutoplayYoutube(true);
+  };
+
   const isDiscSpinning = isPlaying || ambientPreset !== null;
 
   return (
@@ -314,6 +371,116 @@ export default function MusicCafe() {
         </button>
       </div>
 
+      {/* 유튜브 음악 감상관 (임베드 플레이어 + 바로 연결 링크) */}
+      {activeYoutube && (
+        <div className="bg-white/85 rounded-3xl p-4 sm:p-6 border border-[#613F75]/15 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#613F75] text-[#E5C3D1] shrink-0">
+                🎬 유튜브 뮤직
+              </span>
+              <h3 className="text-base sm:text-lg font-extrabold text-[#3D234A] truncate">
+                {activeYoutube.title}
+              </h3>
+            </div>
+
+            <a
+              href={activeYoutube.watchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#613F75] hover:bg-[#7A5491] text-[#E5C3D1] shadow-xs transition-colors shrink-0"
+            >
+              <span>▶️</span>
+              <span>유튜브에서 바로 열기</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-lg border border-[#613F75]/25">
+            <iframe
+              key={`${activeYoutube.videoId}-${shouldAutoplayYoutube ? "play" : "idle"}`}
+              src={
+                shouldAutoplayYoutube
+                  ? `${activeYoutube.embedUrl}&autoplay=1`
+                  : activeYoutube.embedUrl
+              }
+              title={activeYoutube.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="w-full h-full border-0"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#4E2B5C]">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="font-bold text-[#613F75]">바로가기 링크:</span>
+              <a
+                href={activeYoutube.watchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#613F75] underline decoration-[#613F75]/45 hover:text-[#3D234A] break-all"
+              >
+                {activeYoutube.watchUrl} ↗
+              </a>
+            </div>
+            <span className="text-[11px] text-[#613F75]/75">
+              {activeYoutube.artist || "영상을 재생하거나 링크를 클릭해 유튜브로 연결할 수 있습니다"}
+            </span>
+          </div>
+
+          <div className="space-y-2 pt-1">
+            {youtubeTracks.map((ytTrack, idx) => {
+              const isSelected = ytTrack.id === activeYoutube.id;
+              return (
+                <div
+                  key={ytTrack.id}
+                  className={`w-full px-3.5 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 transition-all ${
+                    isSelected
+                      ? "bg-[#613F75] text-[#E5C3D1] shadow-sm"
+                      : "bg-[#F7E7EE]/80 hover:bg-[#F7E7EE] text-[#3D234A]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => selectYoutubeTrack(ytTrack)}
+                    className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                  >
+                    <span className="text-xs font-black w-5 text-center shrink-0">
+                      {isSelected ? "▶" : idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold truncate">{ytTrack.title}</p>
+                      <p
+                        className={`text-[11px] truncate ${
+                          isSelected ? "text-[#E5C3D1]/80" : "text-[#5D3A6C]"
+                        }`}
+                      >
+                        {ytTrack.artist || "YouTube 영상 바로 재생"}
+                      </p>
+                    </div>
+                  </button>
+
+                  <a
+                    href={ytTrack.watchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold transition-colors shrink-0 ${
+                      isSelected
+                        ? "bg-[#E5C3D1] text-[#3D234A] hover:bg-white"
+                        : "bg-white text-[#613F75] hover:bg-[#E5C3D1]"
+                    }`}
+                  >
+                    <span>🔗 바로 연결</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* 메인 턴테이블 & 플레이어 카드 */}
       <div className="bg-gradient-to-br from-[#613F75] via-[#533366] to-[#3D234A] text-[#F7E7EE] rounded-3xl p-5 sm:p-7 shadow-xl grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6 items-center">
         {/* LP 레코드 비주얼 */}
@@ -357,6 +524,8 @@ export default function MusicCafe() {
                 ? "🌧️ 비 오는 날의 카페 창가"
                 : currentTrack
                 ? currentTrack.title
+                : activeYoutube
+                ? "LP 오디오 턴테이블 대기 중"
                 : "아직 등록된 음악이 없습니다"}
             </h3>
             <p className="text-xs sm:text-sm text-[#E5C3D1]/90 truncate mt-0.5">
@@ -364,6 +533,8 @@ export default function MusicCafe() {
                 ? "COCO 음악카페 기본 앰비언트 사운드"
                 : currentTrack
                 ? currentTrack.artist
+                : activeYoutube
+                ? "위 유튜브 영상을 감상하거나 아래 카페 무드 사운드를 켜보세요"
                 : "COCO Gallery - 음악 카페 폴더에 음악을 넣으면 재생됩니다"}
             </p>
           </div>
@@ -562,15 +733,14 @@ export default function MusicCafe() {
             })}
           </div>
         ) : (
-          <div className="py-8 px-4 border-2 border-dashed border-[#613F75]/25 rounded-2xl text-center space-y-2">
+          <div className="py-7 px-4 border-2 border-dashed border-[#613F75]/25 rounded-2xl text-center space-y-2">
             <p className="text-sm font-bold text-[#613F75]">
-              📂 아직 <span className="underline">COCO Gallery - 음악 카페</span> 폴더에 음악 파일이 없습니다
+              📂 폴더에 직접 넣는 오디오 파일이 아직 없습니다
             </p>
             <p className="text-xs text-[#5D3A6C] leading-relaxed">
               <code className="bg-[#F7E7EE] px-1.5 py-0.5 rounded">COCO_Gallery/COCO Gallery - 음악 카페</code>{" "}
-              폴더 안에 <strong>.mp3, .wav, .m4a, .ogg, .flac</strong> 파일을 넣으시면
-              <br className="hidden sm:inline" />
-              이곳에 자동으로 곡 목록이 나타나고 바로 감상하실 수 있습니다!
+              폴더에 <strong>.mp3, .wav, .m4a, .ogg, .flac</strong> 파일을 넣거나, 같은 폴더의{" "}
+              <code className="bg-[#F7E7EE] px-1.5 py-0.5 rounded">유튜브 음악 목록.txt</code>에 링크를 추가하면 자동으로 반영됩니다.
             </p>
           </div>
         )}
