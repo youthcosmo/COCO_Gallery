@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://coco-libre-gallery.vercel.app"),
+  metadataBase: new URL("https://gallery.luckycoco.xyz"),
   title: "COCO Gallery",
-  description: "포근한 하늘 아래, 눈 위에 남겨진 이야기 - COCO Gallery",
+  description: "빛과 고요함, 그리고 찰나의 순간들을 포착하는 갤러리 - COCO Gallery",
   openGraph: {
     title: "COCO Gallery",
-    description: "포근한 하늘 아래, 눈 위에 남겨진 이야기 - COCO Gallery",
-    url: "https://coco-libre-gallery.vercel.app",
+    description: "빛과 고요함, 그리고 찰나의 순간들을 포착하는 갤러리 - COCO Gallery",
+    url: "https://gallery.luckycoco.xyz",
     siteName: "COCO Gallery",
     images: [
       {
-        url: "/album/photo-2-clean.jpg",
-        width: 2196,
-        height: 3224,
-        alt: "포근한 하늘 아래, 눈 위에 남겨진 이야기",
+        url: "/og-preview.jpg",
+        width: 1200,
+        height: 630,
+        alt: "COCO Gallery 미리보기 - 햇살 드는 아틀리에와 미러리스 카메라",
       },
     ],
     type: "website",
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "COCO Gallery",
-    description: "포근한 하늘 아래, 눈 위에 남겨진 이야기 - COCO Gallery",
-    images: ["/album/photo-2-clean.jpg"],
+    description: "빛과 고요함, 그리고 찰나의 순간들을 포착하는 갤러리 - COCO Gallery",
+    images: ["/og-preview.jpg"],
   },
 };
 
